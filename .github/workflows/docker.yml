@@ -20,7 +20,7 @@ jobs:
   # 🐳 BUILD ALL DOCKER SERVICES
   # ============================================================================
   build-services:
-    name: 🐳 Build Docker Services (RunawayDevil's Fork v${{ env.FORK_VERSION }})
+    name: 🐳 Build Docker Services (RunawayDevil's Fork v0.01)
     runs-on: ubuntu-latest
     strategy:
       matrix:

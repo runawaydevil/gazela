@@ -18,7 +18,7 @@ jobs:
   # 🔍 CODE QUALITY & LINTING
   # ============================================================================
   lint-and-test:
-    name: 🔍 Code Quality & Tests (RunawayDevil's Fork v${{ env.FORK_VERSION }})
+    name: 🔍 Code Quality & Tests (RunawayDevil's Fork v0.01)
     runs-on: ubuntu-latest
     
     steps:
@@ -219,7 +219,7 @@ jobs:
   # 🧪 INTEGRATION TESTS
   # ============================================================================
   integration-tests:
-    name: 🧪 Integration Tests (RunawayDevil's Fork v${{ env.FORK_VERSION }})
+    name: 🧪 Integration Tests (RunawayDevil's Fork v0.01)
     runs-on: ubuntu-latest
     needs: [docker-build]
     
