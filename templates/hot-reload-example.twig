@@ -1,0 +1,61 @@
+{# Example template showing hot-reload integration #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} - Hot Reload Example</title>
+    
+    {# Regular CSS includes with cache busting in development #}
+    <link rel="stylesheet" href="{{ asset_url('/static/styles/global.css') }}">
+    
+    {# Theme-specific CSS #}
+    {% if user_theme %}
+        <link rel="stylesheet" href="{{ asset_url('/static/styles/' ~ user_theme ~ '/style.css') }}">
+    {% endif %}
+</head>
+<body>
+    <div class="container">
+        <h1>Hot Reload Development Example</h1>
+        
+        <p>This page demonstrates hot-reload functionality:</p>
+        
+        <ul>
+            <li><strong>CSS Changes:</strong> Modify SCSS files and see instant updates</li>
+            <li><strong>JavaScript Changes:</strong> Edit JS files and see automatic page reload</li>
+            <li><strong>Template Changes:</strong> Edit this template and see automatic page reload</li>
+        </ul>
+        
+        <div class="example-styles">
+            <div class="box">
+                <h3>Example Box</h3>
+                <p>Try changing the styles for this box in the SCSS files.</p>
+            </div>
+        </div>
+        
+        <div class="example-javascript">
+            <button id="test-button">Test JavaScript</button>
+            <p id="test-output">Click the button to test JavaScript functionality.</p>
+        </div>
+    </div>
+    
+    {# JavaScript bundles #}
+    <script src="{{ asset_url('/static/bundles/core.js') }}"></script>
+    
+    {# Hot-reload script (only in development) #}
+    {{ hot_reload_script() }}
+    
+    <script>
+        // Example JavaScript for testing hot-reload
+        document.getElementById('test-button').addEventListener('click', function() {
+            document.getElementById('test-output').textContent = 
+                'JavaScript is working! Time: ' + new Date().toLocaleTimeString();
+        });
+        
+        // Log hot-reload status
+        if (window.hotReload) {
+            console.log('Hot-reload status:', window.hotReload.status());
+        }
+    </script>
+</body>
+</html>

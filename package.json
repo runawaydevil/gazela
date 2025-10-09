@@ -3,12 +3,17 @@
   "version": "0.0.0",
   "description": "",
   "scripts": {
-    "dev": "npm run build",
+    "dev": "node bin/dev-server.mjs",
     "prod": "cross-env NODE_ENV=production npm run build",
-    "build": "npm run build:scss && npm run build:previews",
+    "build": "node bin/asset-builder.mjs build && npm run build:previews",
     "build:scss": "node bin/build-scss.mjs /tmp/config-css.js",
     "build:previews": "node bin/build-stylesheet-gallery.mjs",
-    "start": "npm run build:scss -- --watch"
+    "start": "node bin/dev-server.mjs",
+    "assets:build": "node bin/asset-builder.mjs build",
+    "assets:watch": "node bin/asset-builder.mjs watch",
+    "assets:clean": "node bin/asset-builder.mjs clean",
+    "assets:stats": "node bin/asset-builder.mjs stats",
+    "hot-reload": "node bin/hot-reload-server.mjs"
   },
   "license": "Unlicense",
   "devDependencies": {
@@ -26,10 +31,12 @@
     "update-browserslist-db": "1.1"
   },
   "dependencies": {
+    "chokidar": "^4.0.1",
     "cross-env": "^7.0",
     "puppeteer": "^24.6",
     "sass": "^1.86",
-    "sharp": "^0.34"
+    "sharp": "^0.34",
+    "ws": "^8.18.0"
   },
   "browserslist": [
     "last 3 versions",
