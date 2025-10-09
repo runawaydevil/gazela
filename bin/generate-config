@@ -1,0 +1,160 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../lib/bootstrap.php';
+
+use Gazelle\ConfigGenerator;
+
+function showUsage(): void
+{
+    echo "Usage: generate-config [options]\n";
+    echo "\n";
+    echo "Options:\n";
+    echo "  -e, --environment ENV    Set environment (development, testing, production)\n";
+    echo "  -o, --output FILE        Output file path (default: lib/override.config.php)\n";
+    echo "  -v, --validate           Validate configuration without writing\n";
+    echo "  -d, --dry-run            Show generated configuration without writing\n";
+    echo "  -h, --help               Show this help message\n";
+    echo "\n";
+    echo "Environment variables:\n";
+    echo "  APP_ENV                  Set environment\n";
+    echo "  GAZELLE_*                Configuration values (prefix will be removed)\n";
+    echo "\n";
+    echo "Examples:\n";
+    echo "  generate-config                                    # Auto-detect environment\n";
+    echo "  generate-config -e production                      # Force production environment\n";
+    echo "  generate-config -d                                 # Show config without writing\n";
+    echo "  generate-config -v                                 # Validate configuration\n";
+    echo "  GAZELLE_SITE_NAME='My Site' generate-config       # Set custom site name\n";
+}
+
+function main(array $argv): int
+{
+    $environment = null;
+    $outputFile = __DIR__ . '/../lib/override.config.php';
+    $validate = false;
+    $dryRun = false;
+    
+    // Parse command line arguments
+    for ($i = 1; $i < count($argv); $i++) {
+        switch ($argv[$i]) {
+            case '-e':
+            case '--environment':
+                if (!isset($argv[$i + 1])) {
+                    echo "Error: Environment argument required\n";
+                    return 1;
+                }
+                $environment = $argv[++$i];
+                break;
+                
+            case '-o':
+            case '--output':
+                if (!isset($argv[$i + 1])) {
+                    echo "Error: Output file argument required\n";
+                    return 1;
+                }
+                $outputFile = $argv[++$i];
+                break;
+                
+            case '-v':
+            case '--validate':
+                $validate = true;
+                break;
+                
+            case '-d':
+            case '--dry-run':
+                $dryRun = true;
+                break;
+                
+            case '-h':
+            case '--help':
+                showUsage();
+                return 0;
+                
+            default:
+                echo "Error: Unknown option {$argv[$i]}\n";
+                showUsage();
+                return 1;
+        }
+    }
+    
+    try {
+        $generator = new ConfigGenerator($environment);
+        
+        echo "Generating configuration for environment: " . ($environment ?: 'auto-detected') . "\n";
+        echo "Site name: " . $generator->getSiteName() . "\n";
+        
+        // Validate configuration
+        $validation = $generator->validateDetailed();
+        $errors = $validation['errors'];
+        $warnings = $validation['warnings'];
+        
+        if (!empty($errors)) {
+            echo "\nValidation errors:\n";
+            foreach ($errors as $error) {
+                echo "  ❌ {$error}\n";
+            }
+        }
+        
+        if (!empty($warnings)) {
+            echo "\nValidation warnings:\n";
+            foreach ($warnings as $warning) {
+                echo "  ⚠️  {$warning}\n";
+            }
+        }
+        
+        if (empty($errors) && empty($warnings)) {
+            echo "Configuration validation: ✅ PASSED\n";
+        } elseif (empty($errors)) {
+            echo "Configuration validation: ⚠️  PASSED with warnings\n";
+        } else {
+            echo "Configuration validation: ❌ FAILED\n";
+            
+            if (!$validate && !$dryRun) {
+                echo "\nWarning: Configuration has validation errors but will be generated anyway.\n";
+                echo "Use --validate to check configuration without writing.\n";
+            }
+        }
+        
+        if ($validate) {
+            echo "\nValidation complete.\n";
+            return empty($errors) ? 0 : 1;
+        }
+        
+        // Generate configuration
+        $config = $generator->generate();
+        
+        if ($dryRun) {
+            echo "\nGenerated configuration:\n";
+            echo "========================\n";
+            echo $config;
+            return 0;
+        }
+        
+        // Write configuration file
+        if (file_exists($outputFile)) {
+            $backup = $outputFile . '.backup.' . date('Y-m-d-H-i-s');
+            if (!copy($outputFile, $backup)) {
+                echo "Warning: Could not create backup of existing configuration\n";
+            } else {
+                echo "Backed up existing configuration to: {$backup}\n";
+            }
+        }
+        
+        $generator->writeToFile($outputFile);
+        echo "Configuration written to: {$outputFile}\n";
+        
+        // Configuration generated successfully
+        echo "Configuration generated successfully!\n";
+        
+        return 0;
+        
+    } catch (Exception $e) {
+        echo "Error: " . $e->getMessage() . "\n";
+        return 1;
+    }
+}
+
+exit(main($argv));

@@ -1,0 +1,2 @@
+PATH=$PATH:/var/www/bin
+*/15 * * * * gazelle scheduler >> /tmp/schedule.log

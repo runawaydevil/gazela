@@ -1,0 +1,154 @@
+{% from 'macro/form.twig' import checked %}
+{% from 'macro/user-edit.twig' import paranoia_list %}
+<div id="paranoia">
+<table cellpadding="6" cellspacing="1" border="0" width="100%" class="layout border user_options" id="paranoia_settings">
+    <tr class="colhead_dark">
+        <td colspan="2">
+            <a href="#paranoia"><strong>Paranoia Settings</strong></a>
+        </td>
+    </tr>
+    <tr>
+        <td class="label">&nbsp;</td>
+        <td>
+            <p><strong>Select the profile elements you wish to display to other users.</strong></p>
+            <p>For example, if you select "Show count" for "Requests (filled)", the number of requests you have filled
+            will be visible. If you select "Show bounty", the amount of request bounty you have received will be
+            visible. If you select "Show list", the full list of requests you have filled will be visible.</p>
+            <p><span class="warning">Note: Paranoia has nothing to do with your security on this site. These settings
+            only determine if others can view your site activity. Some information will remain available in the site
+            log.</span></p>
+	    </td>
+    </tr>
+    <tr id="para_lastseen_tr">
+        <td class="label tooltip" title="Enable this to allow others to see when your most recent site activity occurred.">
+            <strong>Recent activity</strong>
+        </td>
+        <td>
+            <label><input type="checkbox" name="p_lastseen"{{ checked(not user.isParanoid('lastseen')) }} /> Last seen</label>
+        </td>
+    </tr>
+    <tr id="para_vote_recent_tr">
+        <td class="label tooltip" title="This option controls the display of the votes you have made on releases. When checked, other users can see your recent votes on your profile page.">
+            <strong>Recent release votes</strong>
+        </td>
+        <td>
+            <label><input type="checkbox" name="pattr_hide_vote_recent"{{ checked(not user.hasAttr('hide-vote-recent')) }} /> Show recent release votes</label>
+        </td>
+    </tr>
+    <tr id="para_vote_hist_tr">
+        <td class="label tooltip" title="This option controls the display of the votes you have made on releases. When checked, other users can see the way you voted on releases.">
+            <strong>Release votes history</strong>
+        </td>
+        <td>
+            <label><input type="checkbox" name="pattr_hide_vote_history"{{ checked(not user.hasAttr('hide-vote-history')) }} /> Show release votes history</label>
+        </td>
+    </tr>
+    <tr id="para_presets_tr">
+        <td class="label"><strong>Presets</strong></td>
+        <td>
+            <input type="button" id="paranoid-none" value="Show everything" />
+            <input type="button" id="paranoid-stats" value="Show stats only" />
+            <input type="button" id="paranoid-all" value="Show nothing" />
+        </td>
+    </tr>
+    <tr id="para_donations_tr">
+        <td class="label"><strong>Donations</strong></td>
+        <td>
+            <input type="checkbox" id="p_donor_stats" name="p_donor_stats" class="paranoia-setting"{{ checked(donor.isVisible) }} />
+            <label for="p_donor_stats">Show donor stats</label>&nbsp;&nbsp;
+            <input type="checkbox" id="p_donor_heart" name="p_donor_heart" class="paranoia-setting"{{ checked(not user.isParanoid('hide_donor_heart')) }} />
+            <label for="p_donor_heart">Show donor heart</label>
+        </td>
+    </tr>
+    <tr id="para_stats_tr">
+        <td class="label tooltip" title="These settings control the display of your uploaded data amount, downloaded data amount, and ratio.">
+            <strong>Statistics</strong>
+        </td>
+        <td>
+            <label><input type="checkbox" name="p_uploaded" class="paranoia-setting"{{ checked(not user.isParanoid('uploaded')) }} /> Uploaded</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_downloaded" class="paranoia-setting"{{ checked(not user.isParanoid('downloaded')) }} /> Downloaded</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_bonuspoints"{{ checked(not user.isParanoid('bonuspoints')) }} /> Bonus Points</label>
+            <label><input type="checkbox" name="p_invitedcount"{{ checked(not user.isParanoid('invitedcount')) }} /> Invitees</label>
+        </td>
+    </tr>
+    <tr id="para_reqratio_tr">
+        <td class="label"><strong>Ratio</strong></td>
+        <td>
+            <label><input type="checkbox" name="p_ratio" class="paranoia-setting"{{ checked(not user.isParanoid('ratio')) }} /> Current Ratio</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_requiredratio"{{ checked(not user.isParanoid('requiredratio')) }} /> Required Ratio</label>
+        </td>
+    </tr>
+    <tr id="para_upltor_tr">
+        <td class="label"><strong>Uploads</strong></td>
+        <td>{{ paranoia_list(user, 'uploads') }}</td>
+    </tr>
+    <tr id="para_uplunique_tr">
+        <td class="label"><strong>Unique groups uploaded</strong></td>
+        <td>{{ paranoia_list(user, 'uniquegroups') }}</td>
+    </tr>
+    <tr id="para_uplpflac_tr">
+        <td class="label"><strong>"Perfect" FLACs uploaded</strong></td>
+        <td>{{ paranoia_list(user, 'perfectflacs') }}</td>
+    </tr>
+    <tr id="para_artistsadded_tr">
+        <td class="label tooltip" title="This option controls the display of the artists you have added to torrent groups on the site. This number includes artists added via the torrent upload form, as well as artists added via the &quot;Add artists&quot; box on torrent group pages.">
+            <strong>Artists added via uploads</strong>
+        </td>
+        <td>
+            <label><input type="checkbox" name="p_artistsadded"{{ checked(not user.isParanoid('artistsadded')) }} /> Show count</label>
+        </td>
+    </tr>
+    <tr id="para_torsubscr_tr">
+        <td class="label tooltip" title="This option allows other users to subscribe to your torrent uploads.">
+            <strong>Notifications</strong>
+        </td>
+        <td>
+            <label><input type="checkbox" name="p_notifications"{{ checked(not user.isParanoid('notifications')) }} /> Allow notifications on your uploads</label>
+        </td>
+    </tr>
+    <tr id="para_torleech_tr">
+        <td class="label"><strong>Leeching stats</strong></td>
+        <td>{{ paranoia_list(user, 'leeching') }}</td>
+    </tr>
+    <tr id="para_torsnatch_tr">
+        <td class="label"><strong>Snatched stats</strong></td>
+        <td>{{ paranoia_list(user, 'snatched') }}</td>
+    </tr>
+    <tr id="para_torseed_tr">
+        <td class="label"><strong>Seeding stats</strong></td>
+        <td>{{ paranoia_list(user, 'seeding') }}</td>
+    </tr>
+    <tr id="para_comments_tr">
+        <td class="label"><strong>Comments (torrents)</strong></td>
+        <td>{{ paranoia_list(user, 'torrentcomments') }}</td>
+    </tr>
+    <tr id="para_collcontr_tr">
+        <td class="label"><strong>Collages (contributed to)</strong></td>
+        <td>{{ paranoia_list(user, 'collagecontribs') }}</td>
+    </tr>
+    <tr id="para_collstart_tr">
+        <td class="label"><strong>Collages (started)</strong></td>
+        <td>{{ paranoia_list(user, 'collages') }}</td>
+    </tr>
+    <tr id="para_reqfill_tr">
+        <td class="label"><strong>Requests (filled)</strong></td>
+        <td>
+            <label><input type="checkbox" name="p_count_requestsfilled" class="paranoia-setting"{{ checked(not user.isParanoid('requestsfilled_count')) }} /> Show count</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_list_requestsfilled" class="paranoia-setting"{{ checked(not user.isParanoid('requestsfilled_list')) }} /> Show list</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_bounty_requestsfilled" class="paranoia-setting"{{ checked(not user.isParanoid('requestsfilled_bounty')) }} /> Show bounty received</label>
+        </td>
+    </tr>
+    <tr id="para_reqvote_tr">
+        <td class="label"><strong>Requests (voted for)</strong></td>
+        <td>
+            <label><input type="checkbox" name="p_count_requestsvoted" class="paranoia-setting"{{ checked(not user.isParanoid('requestsvoted_count')) }} /> Show count</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_list_requestsvoted" class="paranoia-setting"{{ checked(not user.isParanoid('requestsvoted_list')) }} /> Show list</label>&nbsp;&nbsp;
+            <label><input type="checkbox" name="p_bounty_requestsvoted" class="paranoia-setting"{{ checked(not user.isParanoid('requestsvoted_bounty')) }} /> Show bounty offered</label>
+        </td>
+    </tr>
+    <tr id="para_preview_tr">
+        <td></td>
+        <td><a href="#" id="preview_paranoia" class="brackets">Preview paranoia</a></td>
+    </tr>
+</table>
+</div>

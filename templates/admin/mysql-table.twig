@@ -1,0 +1,90 @@
+{{ header('Database Specifics - ' ~ table.name) }}
+<div class="linkbox">
+    <a href="tools.php?action=service_stats" class="brackets">Cache/DB stats</a>
+    <a href="tools.php?action=clear_cache" class="brackets">Cache inspector</a>
+    <a href="tools.php?action=db-mysql" class="brackets">Mysql inspector</a>
+    <a href="tools.php?action=db-pg" class="brackets">Postgresql inspector</a>
+    <a href="tools.php?action=db_sandbox" class="brackets">DB sandbox</a>
+</div>
+
+<div class="pad"><div class="box pad">
+    <h3>Mysql table {{ table.name }} definition</h3>
+    <pre>{{ table.definition }}</pre>
+    <a href="tools.php?action=db_sandbox&amp;src=mysql&amp;table={{ table.name }}" class="brackets">Inspect</a>
+</div></div>
+
+<div class="pad"><div class="box pad">
+    <h3>Rows read</h3>
+    <table>
+        <tr>
+            <th>Rows</th>
+            <th>Average length</th>
+            <th>Data</th>
+            <th>Index</th>
+            <th>Free</th>
+            <th>Rows read</th>
+            <th>Rows changed</th>
+            <th>Rows changed per index</th>
+            <th>IOPS</th>
+        </tr>
+        <tr>
+            <td>{{ table.stats.TABLE_ROWS|number_format }}</td>
+            <td>{{ table.stats.AVG_ROW_LENGTH|number_format }}</td>
+            <td>{{ table.stats.DATA_LENGTH|octet_size }}</td>
+            <td>{{ table.stats.INDEX_LENGTH|octet_size }}</td>
+            <td>{{ table.stats.DATA_FREE|octet_size }}</td>
+            <td>{{ table.stats.ROWS_READ|number_format }}</td>
+            <td>{{ table.stats.ROWS_CHANGED|number_format }}</td>
+            <td>{{ table.stats.ROWS_CHANGED_X_INDEXES|number_format }}</td>
+            <td>{{ table.stats.iops|number_format(2) }}</td>
+        </tr>
+    </table>
+</div></div>
+
+<div class="pad"><div class="box pad">
+    <h3>Index reads</h3>
+    <table>
+        <tr>
+            <th>Index name</th>
+            <th>Rows read</th>
+            <th>Column list and cardinalities</th>
+        </tr>
+{% for r in table.indexRead %}
+        <tr>
+            <td>{{ r.index_name }}</td>
+            <td>{{ r.rows_read|number_format }}</td>
+            <td>{{ r.column_list }}</td>
+        </tr>
+{% endfor %}
+    </table>
+</div>
+</div>
+
+<div class="pad"><div class="box pad">
+    <h3>References from other tables</h3>
+{% for r in table.foreignKeyList %}
+{%  if loop.first %}
+    <table>
+        <tr>
+            <th>Table name</th>
+            <th>Column name</th>
+            <th>Constraint name</th>
+            <th class="center">Update cascade</th>
+            <th class="center">Delete cascade</th>
+        </tr>
+{% endif %}
+        <tr>
+            <td><a href="tools.php?action=db-mysql&table={{ r.TABLE_NAME }}">{{ r.TABLE_NAME }}</a></td>
+            <td>{{ r.COLUMN_NAME }}</td>
+            <td>{{ r.CONSTRAINT_NAME }}</td>
+            <td class="center">{{ r.UPDATE_RULE == 'CASCADE' ? '✅' : '·' }}</td>
+            <td class="center">{{ r.DELETE_RULE == 'CASCADE' ? '✅' : '·' }}</td>
+        </tr>
+{%  if loop.last %}
+    </table>
+{%  endif %}
+{% else %}
+No other tables refer to this table via foreign keys
+{% endfor %}
+</div></div>
+{{ footer() }}

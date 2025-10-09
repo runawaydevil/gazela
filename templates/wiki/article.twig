@@ -1,0 +1,95 @@
+{{ header(article.title, {'js': 'wiki,bbcode'}) }}
+<div class="thin">
+<div class="header">
+    <h3><a href="wiki.php">Wiki</a> › {{ article.title }}</h3>
+    <div class="linkbox">
+        <a href="wiki.php?action=browse" class="brackets">Browse</a>
+        <a href="wiki.php?action=create" class="brackets">Create</a>
+{% if article.editable(viewer) %}
+        <a href="wiki.php?action=edit&amp;id={{ article.id }}" class="brackets">Edit</a>
+{% endif %}
+        <a href="wiki.php?action=revisions&amp;id={{ article.id }}" class="brackets">History</a>
+{% if viewer.permitted('admin_manage_wiki') and article.id != constant('INDEX_WIKI_PAGE_ID') %}
+        <a id="delete-confirm" href="wiki.php?action=delete&amp;id={{ article.id }}&amp;auth={{ viewer.auth }}" class="brackets">Delete</a>
+{% endif %}
+    </div>
+</div>
+<div class="sidebar">
+    <div class="box">
+        <div class="head">Search</div>
+        <div class="pad">
+        <form class="search_form" name="articles" action="wiki.php" method="get">
+            <input type="hidden" name="action" value="search" />
+            <input type="search" placeholder="Search articles" name="search" size="20" />
+            <input value="Search" type="submit" class="hidden" />
+        </form>
+    </div>
+    </div>
+    <div class="box">
+        <div class="head">Table of Contents</div>
+        <div class="body">
+            {{ article.ToC|raw }}
+        </div>
+    </div>
+    <div class="box box_info pad">
+    <ul>
+        <li>
+            <strong>Protection:</strong>
+            <ul>
+                <li>Read: {{ read }}</li>
+                <li>Edit: {{ edit }}</li>
+            </ul>
+         </li>
+        <li>
+            <strong>Details:</strong>
+            <ul>
+                <li>Version: r{{ article.revision }}</li>
+                <li>Last edited by: {{ article.authorId|user_url }}</li>
+                <li>Last updated: {{ article.date|time_diff }}</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Aliases:</strong>
+            <ul>
+{% for name, user_id in article.alias %}
+                <li id="alias_{{ name }}"><a href="wiki.php?action=article&amp;name={{ name }}">{{ article.shortName(name) }}</a>
+{%  if viewer.permitted('admin_manage_wiki') %}
+    <a href="#" data-name="{{ name }}" data-auth="{{ viewer.auth }}" class="wiki-remove-alias brackets tooltip" title="Delete alias">X</a>
+    <a href="user.php?id={{ user_id }}" class="brackets tooltip" title="View user">U</a>
+{%  endif %}
+                </li>
+{% endfor %}
+            </ul>
+        </li>
+    </ul>
+    </div>
+{% if article.editable(viewer) %}
+    <div class="box box_addalias">
+        <div style="padding: 5px;">
+            <form class="add_form" name="aliases" action="wiki.php" method="post">
+                <input type="hidden" name="action" value="add_alias" />
+                <input type="hidden" name="auth" value="{{ viewer.auth }}" />
+                <input type="hidden" name="article" value="{{ article.id }}" />
+                <input
+                    onfocus="if (this.value == 'Add alias') this.value='';"
+                    onblur="if (this.value == '') this.value='Add alias';"
+                    value="Add alias" type="text" name="alias" size="20"
+                />
+                <input type="submit" value="+" />
+            </form>
+        </div>
+    </div>
+{% endif %}
+</div>
+<div class="main_column">
+{% if error %}
+<div class="box thin pad">
+Error: {{ error }}
+</div>
+{% endif %}
+<div class="box wiki_article">
+    <div class="pad">{{ article.body|bb_forum }}</div>
+</div>
+</div>
+</div>
+{{ footer() }}

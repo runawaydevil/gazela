@@ -1,0 +1,16 @@
+{{ header("Error " ~ code) }}
+<div class="header"><h2>Error {{ code }}</h2></div>
+<div class="thin">
+<div class="box">
+<figure class="user-error">
+<img src="{{ constant('STATIC_SERVER') }}/local/http{{ code }}.jpg" width="700" height="500" />
+<figcaption>
+<div class="pad">{{ description }}
+{% if message %}
+<br />Additional details: {{ message|raw }}
+{% endif %}</div>
+</figcaption>
+</figure>
+</div>
+</div>
+{{ footer() }}

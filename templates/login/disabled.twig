@@ -1,0 +1,90 @@
+{{ header('Disabled') }}
+{% include('logo.twig') %}
+<script type="text/javascript">
+function toggle_visibility(id) {
+    var e = document.getElementById(id);
+    if (e.style.display === 'block') {
+        e.style.display = 'none';
+    } else {
+        e.style.display = 'block';
+    }
+}
+</script>
+{% if auto %}
+<div style="width: 100%">
+<div style="width: 60%; margin: 0 auto;">
+{% if enabler %}
+    {% if enabler.isPending %}
+Your request to re-enable your account has been received. You can expect
+a reply message in your email within 48 hours.<br />
+If you do not receive an email after 48 hours have passed, please visit us
+on IRC for assistance in {{ constant('IRC_CHAN_BLOCKED') }}
+on {{ constant('IRC_HOSTNAME') }}
+    {% elseif enabler.isRejected %}
+Your request to re-enable your account has been rejected.<br />
+This may be because a request is already pending for your username,
+or because a recent request was denied.<br /><br />
+You are encouraged to discuss this with staff by visiting {{ constant('IRC_CHAN_BLOCKED') }}
+on {{ constant('IRC_HOSTNAME') }}
+    {% endif %}
+{% endif %}
+<br /><br /><a href='/'>Back</a>
+</div>
+</div>
+{% else %}
+<p class="warning-login">
+Your account has been disabled.<br />
+This is either due to inactivity, ongoing investigations or rule violation(s).</p>
+
+<div style="width: 100%">
+<div style="width: 65%; margin: 0 auto;">
+
+    {% if constant('FEATURE_EMAIL_REENABLE') %}
+<p>If you believe your account was in good standing and was disabled
+for inactivity, you may request it be re-enabled via email using
+the form below.  Please note that you will need access to the email
+account associated with your account at {{ constant('SITE_NAME') }} if you
+cannot do so, please see below.</p>
+
+<form action="" method="POST">
+    <input type="email" class="inputtext" placeholder="Email Address" name="email" required />
+    <input type="submit" value="Enable" />
+    <input type="hidden" name="username" value="{{ username }}" />
+</form>
+<br>
+    {% endif %}
+
+<p>
+    If you are unsure why your account is disabled, or you wish to
+discuss this with staff, come to our IRC network at
+    <br><br>
+    IRC Server: <b>{{ constant('IRC_HOSTNAME') }}</b><br>
+    Port: <b>+{{ constant('IRC_PORT') }}</b> (SSL/TLS)<br>
+    Channel: <b>{{ constant('IRC_CHAN_BLOCKED') }}</b><br>
+    <br><br>
+    or use our chat interface at <a href="chat.php?nick={{ username }}">chat.php</a>
+    <br><br>
+    If your account was disabled for investigation you will almost certainly have to drop by on IRC.
+</p>
+<p>
+    Use of Mibbit or mobile clients is <i>not</i> recommended. The connection will frequently interrupt,
+    lowering your chances of successfully contacting us.
+</p>
+
+<p><strong>Be honest.</strong> At this point, lying will get you
+nowhere.</p>
+
+<strong>Before joining the disabled channel, please read our <span
+style="color: gold;">Golden Rules</span> right
+<a style="color: #1464F4;" href="#" onclick="toggle_visibility('golden_rules')">here</a>.</strong>
+
+<br><br>
+
+<div id="golden_rules" class="rule_summary" style="width: 90%; display: none; text-align: left;">
+{% include 'rules/golden.twig' %}
+</div>
+
+</div>
+</div>
+{% endif %}
+{{ footer() }}

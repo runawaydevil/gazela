@@ -1,0 +1,6 @@
+{% for p in privs %}
+{{ p }}.
+{% endfor %}
+
+The reason given was: [quote]{{ reason }}[/quote]
+If you would like to discuss this, please join {{ constant('IRC_CHAN_BLOCKED') }} on {{ constant('IRC_HOSTNAME') }}. Instructions can be found [url={{ url }}]here[/url].

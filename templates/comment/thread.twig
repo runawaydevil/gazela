@@ -1,0 +1,87 @@
+{{ paginator.linkbox|raw }}
+{% for post in comment.thread %}
+    <table id="post{{ post.ID }}" class="forum_post box vertical_margin
+        {%- if not viewer.showAvatars %} noavatar{% endif -%}
+        {%- if post.ID > comment.lastRead %} forum_unread{% endif -%}
+        ">
+        <colgroup>
+{%  if viewer.showAvatars %}
+            <col class="col_avatar" />
+{%  endif %}
+            <col class="col_post_body" />
+        </colgroup>
+        <tr class="colhead_dark">
+            <td colspan="{{ viewer.showAvatars ? 2 : 1 }}">
+                <div style="float: left;"><a class="post_id" href="{{
+                    "#{url}#post#{post.ID}" }}">#{{ post.ID }}</a>
+                    <strong>{{ post.AuthorID|user_full }}</strong> {{
+                        post.AddedTime|time_diff }}
+                    <span id="postcontrol-{{ post.ID }}">
+                    - <a href="#quickpost" class="brackets quotable" data-id="{{
+                        post.ID }}" data-author="{{ post.author_name }}">Quote</a>
+{%  if viewer.permitted('site_moderate_forums') or (post.AuthorID == viewer.id) %}
+                    - <a href="#post{{ post.ID }}" id="edit-{{ post.ID }}" data-author="{{
+                        post.AuthorID }}" data-key="{{
+                        key }}" class="edit-post brackets">Edit</a>
+{%  endif %}
+                    </span>
+                </div>
+                <div id="bar{{ post.ID }}" style="float: right;">
+                    <a href="reports.php?action=report&amp;type=comment&amp;id={{
+                        post.ID }}" class="brackets">Report</a>
+{%  if viewer.permitted('site_admin_forums') %}
+{%      if viewer.permitted('site_forum_post_delete') %}
+                    - <a href="#" data-id="{{ post.ID
+                        }}" class="brackets delete-post">Delete</a>
+{%      endif %}
+{%      if (viewer.permitted('users_warn'))
+            or (post.AuthorID == viewer.id)
+            or (viewer.classLevel >= userMan.findById(post.AuthorID).classLevel) %}
+                    <form class="manage_form hidden" name="user" id="warn{{
+                        post.ID }}" action="comments.php" method="post">
+                        <input type="hidden" name="action" value="warn" />
+                        <input type="hidden" name="postid" value="{{ post.ID }}" />
+                    </form>
+                    - <a href="#" onclick="$('#warn{{ post.ID
+                        }}').raw().submit(); return false;" class="brackets">Warn</a>
+{%      endif %}
+{%  endif %}
+                        &nbsp;
+                    <a href="#">↑</a>
+                </div>
+            </td>
+        </tr>
+        <tr>
+{%  if viewer.showAvatars %}
+            <td class="avatar" valign="top">{{
+                userMan.findById(post.AuthorID)|avatar(viewer)|raw }}</td>
+{%  endif %}
+            <td class="body" valign="top">
+                <div id="content{{ post.ID }}">
+                    {{ post.Body|bb_format }}
+{%  if post.EditedUserID %}
+                    <br />
+                    <br />
+                    <span class="last_edited">
+{%      if viewer.permitted('site_admin_forums') %}
+                    <a href="#content{{ post.ID }}" onclick="LoadEdit('{{
+                        comment.page }}', {{ post.ID }}, 1); return false;">«</a>
+{%      endif %}
+                    Last edited by {{ post.EditedUserID|user_url }} {{
+                        post.EditedTime|time_diff }}</span>
+{%  endif %}
+                </div>
+            </td>
+        </tr>
+    </table>
+{% endfor %}
+{{ paginator.linkbox|raw }}
+{% include 'reply.twig' with
+    {
+        'object':   object,
+        'subbed':   subbed,
+        'textarea': textarea,
+        'url_stem': url_stem,
+        'viewer':   viewer,
+    }
+    only %}

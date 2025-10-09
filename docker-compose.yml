@@ -1,0 +1,100 @@
+services:
+  web:
+    build: .
+    ports:
+      - 127.0.0.1:7001:80
+    depends_on:
+      - memcached
+      - mysql
+      - pg
+      - ocelot
+    volumes:
+      - .:/var/www
+      - ./misc/docker/web/nginx.conf:/etc/nginx/sites-available/gazelle.conf
+    environment:
+      - ENV=dev
+      # These should match what you set for your mysql container below
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+
+  memcached:
+    # remember to update misc/gitlab-ci.yml
+    image: memcached:1.6.38-alpine
+
+  pg:
+    image: postgres:orpheus
+    build:
+      context: .
+      dockerfile: misc/pg.Dockerfile
+    ports:
+      - 127.0.0.1:54321:5432
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=nyala
+      - POSTGRES_PASSWORD=nyalapw
+      - POSTGRES_DB=gz
+      - POSTGRES_RO_USER=nyro
+      - POSTGRES_RO_PASS=nyropw
+
+  mysql:
+    # remember to update misc/gitlab-ci.yml
+    image: percona:ps-8.0.41-32
+    ports:
+      - 127.0.0.1:36000:3306
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./misc/docker/mysql/home:/home/mysql
+      - ./misc/docker/mysql/init:/docker-entrypoint-initdb.d
+    environment:
+      - MYSQL_DATABASE=gazelle
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+      - MYSQL_ROOT_PASSWORD=sc5tlc9JSCC6
+      - PERCONA_TELEMETRY_DISABLE=1 
+    command:
+      - mysqld
+      - --group-concat-max-len=1048576
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --log-bin-trust-function-creators=ON
+      - --userstat=on
+      - --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+      # neither sphinxsearch or ocelot are compatible with the mysql8 caching_sha2_password plugin
+      - --default-authentication-plugin=mysql_native_password
+
+  sphinxsearch:
+    build: misc/docker/sphinxsearch
+    depends_on:
+      - mysql
+      - web
+    volumes:
+      - sphinx-data:/var/lib/sphinxsearch/data/
+      - ./misc/docker/sphinxsearch/sphinx.conf:/var/lib/sphinxsearch/conf/sphinx.conf
+    environment:
+      # These should match what you set for your mysql container above
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+
+  ocelot:
+    build: ./Ocelot
+    ports:
+      - 127.0.0.1:34000:34000
+    depends_on:
+      - mysql
+      - web
+    volumes:
+      - ./misc/ocelot/ocelot.conf:/srv/ocelot.conf
+      - ./misc/ocelot/entrypoint.sh:/srv/entrypoint.sh
+    environment:
+      - DEVELOPMENT=true
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+    command:
+      - bash
+      - /srv/entrypoint.sh
+
+volumes:
+  mysql-data:
+  pg-data:
+  sphinx-data:

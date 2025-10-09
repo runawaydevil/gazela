@@ -1,0 +1,47 @@
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build artifacts and dependencies (will be installed in container)
+html/
+cache/
+node_modules/
+vendor/
+.docker-init-done
+
+# Docker and development files
+.docker/
+.docker/data
+.docker/mysql
+.docker/sphinxsearch
+docker-compose.override.yml
+.env.local
+
+# Git and CI/CD
+.git/
+.gitignore
+.github/
+.gitlab-ci.yml
+
+# Documentation and development files
+*.md
+docs/
+tests/
+cypress/
+cypress.config.js
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+.tmp/
+
+# Development configuration
+.phpcs.xml
+phpunit.xml
+.eslintrc*
+.prettierrc*

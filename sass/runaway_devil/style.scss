@@ -1,0 +1,928 @@
+@use "sass:color";
+@namespace url(http://www.w3.org/1999/xhtml);
+@namespace svg url(http://www.w3.org/2000/svg);
+
+/* RUNAWAY DEVIL THEME - Based on skull gazelle logo colors */
+
+// Color Variables based on the logo
+$primary-brown: #8B4513;      // Saddle brown from horns/beard
+$dark-brown: #654321;         // Dark brown from shadows
+$light-brown: #D2B48C;        // Light brown/tan from highlights
+$cream: #F5F5DC;              // Cream/beige background
+$bone-white: #FFF8DC;         // Bone white from skull
+$charcoal: #2F2F2F;           // Dark charcoal from outlines
+$accent-gold: #DAA520;        // Golden accent color
+
+/* GLOBAL */
+body {
+  background: $cream url(config('STATIC_SERVER') + '/styles/runaway_devil/images/bg_texture.svg') top left repeat;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 0.75em;
+  margin-bottom: 0;
+  color: $charcoal;
+}
+
+a,
+a:visited,
+a:active {
+  color: $primary-brown;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: $accent-gold;
+  text-decoration: none;
+}
+
+svg|a {
+  fill: $primary-brown;
+}
+
+svg|a:hover {
+  fill: $accent-gold;
+}
+
+a img {
+  border-style: none;
+  position: relative;
+  top: 1px;
+}
+
+#wrapper {
+  margin: 0 auto;
+  width: 1000px;
+}
+
+#footer {
+  background: $charcoal;
+  border-radius: 11px;
+  clear: both;
+  color: $light-brown;
+  margin: -22px auto 20px auto;
+  overflow: hidden;
+  padding: 42px 0 30px 0;
+  position: relative;
+  text-align: left;
+  width: 1000px;
+  z-index: 1;
+}
+
+#footer p {
+  border-right: 1px solid $dark-brown;
+  display: table-cell;
+  height: 36px;
+  text-align: center;
+  vertical-align: middle;
+  width: 333px;
+}
+
+#footer p:last-of-type {
+  border-right: none;
+}
+
+#footer a {
+  color: $light-brown;
+  transition: color 0.3s ease;
+}
+
+#footer a:hover {
+  color: $accent-gold;
+}
+
+/* Custom RunawayDevil Footer */
+#runaway_footer {
+  background: $charcoal;
+  border-top: 2px solid $primary-brown;
+  color: $light-brown;
+  font-size: 0.9em;
+  padding: 15px 0;
+  text-align: center;
+  width: 100%;
+  margin-top: 20px;
+}
+
+#runaway_footer a {
+  color: $accent-gold;
+  font-weight: bold;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+#runaway_footer a:hover {
+  color: $bone-white;
+  text-shadow: 0 0 5px $accent-gold;
+}
+
+#footer #disclaimer_container {
+  font-weight: normal;
+  text-align: left !important;
+  margin: 0 20px 20px 20px !important;
+  padding: 0 0 20px 0;
+  border-bottom: 1px solid $dark-brown;
+}
+
+#header {
+  padding: 0;
+  margin: 20px 0 0 0;
+}
+
+/* GENERAL */
+.hide {
+  display: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin-top: 0;
+  padding: 0;
+  color: $charcoal;
+}
+
+.nobr {
+  white-space: nowrap;
+  font-weight: normal;
+}
+
+.rowa td {
+  background-color: $bone-white;
+}
+
+.rowb td {
+  background-color: $cream;
+}
+
+p {
+  margin: 10px 0 5px 0;
+}
+
+td p {
+  margin: 0;
+}
+
+input {
+  cursor: pointer;
+}
+
+input[type="text"] {
+  cursor: text;
+}
+
+input,
+select,
+textarea {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 1em;
+  border: 2px solid $primary-brown;
+  border-radius: 5px;
+}
+
+textarea {
+  width: 500px !important;
+  height: 100px;
+}
+
+input,
+textarea {
+  color: $charcoal;
+  padding: 5px;
+  background: $bone-white;
+}
+
+input[type="file"] {
+  padding: 3px 5px;
+}
+
+select {
+  padding: 3px;
+  background: $bone-white;
+}
+
+.pad {
+  padding: 0 !important;
+}
+
+.main_column .pad,
+.sidebar .pad,
+.box2 .pad,
+#blog .pad {
+  padding: 10px !important;
+}
+
+#inbox #content h2 {
+  padding: 20px !important;
+}
+
+input:focus,
+textarea:focus {
+  border: 2px solid $accent-gold;
+  color: $charcoal;
+  box-shadow: 0 0 8px rgba(218, 165, 32, 0.3);
+  outline: none;
+}
+
+#searchbars input {
+  height: 17px;
+  width: 131px;
+  border: 2px solid $primary-brown;
+  border-radius: 8px;
+}
+
+#searchbars input:focus {
+  border: 2px solid $accent-gold;
+  color: $charcoal;
+  box-shadow: 0 0 8px rgba(218, 165, 32, 0.3);
+}
+
+input[type="submit"],
+input[type="button"] {
+  background: linear-gradient(to bottom, $light-brown, $primary-brown);
+  color: $bone-white;
+  border: 2px solid $dark-brown;
+  border-radius: 6px;
+  font-weight: bold;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+input[type="submit"]:hover,
+input[type="button"]:hover {
+  background: linear-gradient(to bottom, $accent-gold, $primary-brown);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
+}
+
+input[type="submit"]:active,
+input[type="button"]:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+input[value="Upload torrent"],
+input[value="Upload torrents"] {
+  margin: 15px 0 0 0;
+  background: linear-gradient(to bottom, $accent-gold, $primary-brown);
+  color: $bone-white;
+  font-size: 15px;
+  border: 2px solid $dark-brown;
+  font-weight: bold;
+}
+
+/* TOP MENUS */
+#menu ul,
+ul#userinfo_minor {
+  border-right: 1px solid $primary-brown;
+  width: 150px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#header ul a {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+ul#userinfo_minor {
+  width: 200px;
+  height: 66px;
+}
+
+#menu ul li,
+ul#userinfo_minor li {
+  float: left;
+  display: block;
+  width: 74px;
+}
+
+ul#userinfo_minor li {
+  width: 95px;
+}
+
+ul#userinfo_username,
+ul#userinfo_major,
+ul#userinfo_stats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul#userinfo_username li,
+ul#userinfo_major li,
+ul#userinfo_stats li {
+  display: inline;
+  font-weight: bold;
+}
+
+ul#userinfo_username li a {
+  color: $light-brown;
+  overflow: hidden;
+}
+
+ul#userinfo_username li a:hover {
+  background-color: $primary-brown;
+  color: $bone-white;
+}
+
+ul#userinfo_username li a.username {
+  color: $charcoal;
+  max-width: 70px;
+  text-overflow: ellipsis;
+}
+
+ul#userinfo_username li a.username:hover {
+  background-color: $accent-gold;
+  color: $charcoal;
+}
+
+ul#userinfo_major li a {
+  color: $charcoal;
+}
+
+ul#userinfo_major li a:hover {
+  background-color: $primary-brown;
+  color: $bone-white;
+}
+
+ul#userinfo_stats li {
+  color: $charcoal;
+  font-weight: normal;
+}
+
+ul#userinfo_stats li a {
+  font-weight: normal;
+  color: $charcoal;
+}
+
+#alerts {
+  left: 498px;
+  padding: 6px 8px;
+  position: absolute;
+  top: -130px;
+  max-width: 500px;
+}
+
+.sys-error {
+  background-color: #ffcccc;
+  border: 2px solid #ff6666;
+  color: #cc0000;
+}
+
+.alertbar {
+  font-weight: normal;
+  padding: 0 5px;
+}
+
+.alertbar a {
+  font-weight: bold;
+  padding: 2px;
+}
+
+.blend {
+  background-color: $light-brown;
+  color: $charcoal;
+}
+
+.blend a {
+  color: $charcoal;
+  padding: 2px;
+}
+
+.blend a:hover {
+  background-color: $primary-brown;
+  border-radius: 3px;
+  color: $bone-white;
+}
+
+ul#userinfo_stats li span.stat {
+  color: $accent-gold;
+  margin-right: 2px;
+  font-weight: bold;
+}
+
+ul#userinfo_minor a {
+  color: $charcoal;
+}
+
+ul#userinfo_minor a:hover {
+  background-color: $primary-brown;
+  color: $bone-white;
+}
+
+#menu a:hover {
+  background-color: $accent-gold;
+  color: $charcoal;
+}
+
+#index #nav_index a,
+#collage #nav_collages a,
+#forums #nav_forums a,
+#chat #nav_irc a,
+#rules #nav_rules a,
+#staff #nav_staff a,
+#torrents #nav_torrents a,
+#requests #nav_requests a,
+#top10 #nav_top10 a,
+#wiki #nav_wiki a {
+  font-weight: bold;
+  background-color: $primary-brown;
+  color: $bone-white;
+}
+
+/* ARRANGING MENUS */
+#logo {
+  width: 120px;
+  height: 80px;
+  position: absolute;
+  z-index: 7;
+}
+
+#logo a {
+  background: url(config('STATIC_SERVER') + '/styles/runaway_devil/images/logo.png') no-repeat top left;
+  display: block;
+  height: 110px;
+  margin-left: -20px;
+  margin-top: -16px;
+}
+
+#menu ul,
+ul#userinfo_major,
+ul#userinfo_minor,
+ul#userinfo_stats,
+ul#userinfo_username {
+  position: absolute;
+}
+
+#menu ul {
+  height: 82px;
+  padding-left: 120px;
+  padding-bottom: 0;
+  z-index: 6;
+}
+
+ul#userinfo_major {
+  padding-left: 510px;
+  width: 400px;
+  z-index: 2;
+}
+
+ul#userinfo_minor {
+  padding-left: 290px;
+  padding-top: 17px;
+  z-index: 4;
+}
+
+ul#userinfo_stats {
+  margin-top: 17px;
+  padding-left: 510px;
+  z-index: 3;
+}
+
+ul#userinfo_username {
+  padding-left: 290px;
+  width: 200px;
+  z-index: 5;
+}
+
+/* SEARCH BARS */
+#searchbars {
+  clear: both;
+}
+
+#searchbars ul {
+  display: block;
+  list-style: none;
+  padding: 20px 0 0 0;
+  margin: 0;
+}
+
+#searchbars ul li {
+  display: inline;
+  position: relative;
+}
+
+#searchbars ul li ul {
+  background-color: $bone-white;
+  border: 2px solid $primary-brown;
+  display: block;
+  left: 0;
+  margin-top: 12px;
+  padding: 0;
+  position: absolute;
+  top: 1em;
+  z-index: 1000;
+}
+
+#searchbars ul li ul li {
+  margin: 0;
+  padding: 3px;
+  display: block;
+  cursor: pointer;
+}
+
+#searchbars ul li ul li.highlight {
+  background-color: $accent-gold;
+  color: $charcoal;
+}
+
+#searchbars form {
+  display: inline;
+}
+
+#wrapper .site_name {
+  display: block;
+  height: 80px;
+  width: 118px;
+  text-indent: -2000em;
+  padding: 0;
+  margin: 0;
+  float: left;
+}
+
+/* CONTENT */
+#content {
+  padding: 20px 20px 20px 20px;
+  margin: 38px 0 0 0;
+  background-color: $bone-white;
+  color: $charcoal;
+  border-radius: 11px;
+  z-index: 2;
+  position: relative;
+  border: 2px solid $primary-brown;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#content .header h2,
+#content > .thin > h2:first-child,
+#content > .thin > .header:first-of-type > h3:first-of-type {
+  background: linear-gradient(to bottom, $light-brown, $primary-brown);
+  color: $bone-white;
+  margin: 20px -20px -1px -20px !important;
+  padding: 20px;
+  border-top-left-radius: 11px;
+  border-top-right-radius: 11px;
+  border-bottom: 2px solid $dark-brown;
+  position: relative;
+  z-index: 3;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+#content .header:first-child h2,
+#content > .thin > h2:first-child,
+#content > .thin > .header:first-of-type > h3:first-of-type {
+  margin-top: -20px !important;
+}
+
+#content > .thin > .header:first-of-type > h3:first-of-type {
+  width: 100% !important;
+}
+
+body:not(#requests):not(#friends) .box table:not(#vanityhouse) {
+  margin: 0;
+  background-color: $bone-white;
+}
+
+body:not(#requests):not(#friends) .box h2 {
+  background: none;
+  margin: 0;
+  padding: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  position: static;
+  border-bottom: 0;
+}
+
+td.label {
+  width: 16%;
+  border-right: 1px solid $light-brown;
+  background-color: $cream;
+  font-weight: bold;
+}
+
+table {
+  padding: 0;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+#content table:not(.forum_post) td,
+#content table:not(.forum_post) th {
+  padding: 8px;
+  border-top: 1px solid $light-brown;
+}
+
+#content table td h4 {
+  margin: 0;
+}
+
+#content table .colhead a,
+#content table .colhead_dark a {
+  color: $bone-white;
+  font-weight: bold;
+}
+
+#content table .colhead a:hover,
+#content table .colhead_dark a:hover {
+  color: $accent-gold;
+}
+
+.colhead td,
+.colhead_dark td {
+  background: linear-gradient(to bottom, $primary-brown, $dark-brown) !important;
+  color: $bone-white !important;
+  font-weight: bold;
+  border-top: 2px solid $dark-brown !important;
+  border-bottom: 2px solid $dark-brown !important;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Continue with more styles... */
+#vanityhouse {
+  margin: 0;
+}
+
+#vanityhouse tr:hover {
+  background-color: $cream;
+}
+
+/* SIDEBAR AND MAIN COLUMN */
+.main_column {
+  width: 695px;
+}
+
+.sidebar {
+  float: right;
+  width: 250px;
+}
+
+.main_column table {
+  margin: 0 0 20px 0;
+}
+
+.sidebar .box .head,
+.main_column .box .head,
+.box2 .head,
+#blog .box .head {
+  background: linear-gradient(to bottom, $primary-brown, $dark-brown);
+  color: $bone-white;
+  padding: 10px !important;
+  border-bottom: 2px solid $dark-brown;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar .box,
+.main_column .box:not(.forum_post),
+#blog .box,
+.box2 {
+  background-color: $bone-white;
+  border: 2px solid $primary-brown;
+  margin: 0 0 20px 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar .box .stats {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+}
+
+.sidebar .box li {
+  margin: 0 0 2px 0;
+}
+
+/* FORUMS */
+.forum_post {
+  border: none;
+  margin: 0 0 10px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.forum_post .avatar {
+  width: 150px;
+  padding: 0 13px 0 0;
+}
+
+.forum_post .colhead_dark td {
+  padding: 5px;
+}
+
+.forum_post .body {
+  padding: 10px 20px 15px 15px;
+  border-bottom-right-radius: 10px;
+  border-bottom-left-radius: 10px;
+  border: 2px solid $primary-brown;
+  border-top-style: none !important;
+  box-shadow: 0 4px 8px rgba(139, 69, 19, 0.2);
+  background-color: $bone-white;
+  word-wrap: break-word;
+}
+
+.forum_post blockquote,
+#wiki .box blockquote,
+#blog blockquote {
+  border: 2px dotted $primary-brown;
+  padding: 8px;
+  background: $cream;
+  margin-left: 25px;
+  margin-right: 25px;
+  border-radius: 4px;
+}
+
+/* TORRENTS */
+.torrent a {
+  font-weight: bold;
+  color: $primary-brown;
+}
+
+.torrent a:hover {
+  color: $accent-gold;
+}
+
+.linkbox {
+  text-align: center;
+  padding: 10px 0;
+  border-top: 1px solid $light-brown;
+  border-bottom: 1px solid $light-brown;
+}
+
+.group {
+  font-weight: bold;
+}
+
+.group td.nobr {
+  font-weight: normal;
+}
+
+.tags,
+.tags a {
+  font-weight: normal;
+  color: $dark-brown;
+}
+
+.tags a:hover {
+  color: $accent-gold;
+}
+
+.torrent_table tr.group:not(.discog) {
+  background-color: $cream;
+}
+
+.torrent_table tr.group:not(.discog):hover {
+  background-color: $light-brown !important;
+}
+
+.torrent_table tr.group_torrent {
+  background-color: $bone-white;
+}
+
+.torrent_table tr.group_torrent:hover {
+  background-color: $cream !important;
+}
+
+/* MISC STYLES */
+.r00 { color: #FF0000; }
+.r01 { color: #FF1300; }
+.r02 { color: #FF1300; }
+.r03 { color: #FF2600; }
+.r04 { color: #FF4C00; }
+.r05 { color: #FF5E00; }
+.r06 { color: #FF5E00; }
+.r07 { color: #FF7100; }
+.r08 { color: #FF9700; }
+.r09 { color: #FFAA00; }
+.r10 { color: #74C42E; }
+.r20 { color: #418B00; }
+.r50 { color: #418B00; }
+.r99 { color: #418B00; }
+
+/* MESSAGE STYLES */
+.save_message {
+  margin-bottom: 3em;
+  display: block;
+  background: linear-gradient(to bottom, $accent-gold, #B8860B);
+  color: $charcoal;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  border-radius: 8px;
+  border: 2px solid $primary-brown;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.error_message {
+  margin-bottom: 3em;
+  display: block;
+  background: linear-gradient(to bottom, #FF6B6B, #FF5050);
+  color: white;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  border-radius: 8px;
+  border: 2px solid #CC0000;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.unreadpm {
+  background-color: color.scale($accent-gold, $lightness: 30%);
+}
+
+.unreadpm a {
+  color: $charcoal;
+  font-weight: bold;
+}
+
+/* CLEARFIXES */
+#menu ul::after,
+ul#userinfo_minor::after,
+div.sidebar::after,
+#content::after,
+#footer::after {
+  content: ".";
+  display: block;
+  height: 0;
+  clear: both;
+  visibility: hidden;
+}
+
+#menu ul,
+ul#userinfo_minor,
+div.sidebar,
+#content,
+#footer {
+  display: inline-block;
+}
+
+#menu ul,
+ul#userinfo_minor,
+div.sidebar,
+#content,
+#footer {
+  display: block;
+}
+
+/* RESPONSIVE ADJUSTMENTS */
+@media (max-width: 1024px) {
+  #wrapper {
+    width: 95%;
+    margin: 0 auto;
+  }
+  
+  .main_column {
+    width: 65%;
+  }
+  
+  .sidebar {
+    width: 30%;
+  }
+}
+
+/* CUSTOM ANIMATIONS */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.box {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* HOVER EFFECTS */
+.torrent_table tr:hover {
+  transition: background-color 0.2s ease;
+}
+
+input[type="submit"]:hover,
+input[type="button"]:hover {
+  cursor: pointer;
+}
+
+/* ACCESSIBILITY */
+:focus {
+  outline: 2px solid $accent-gold;
+  outline-offset: 2px;
+}
+
+/* HIGH CONTRAST MODE */
+@media (prefers-contrast: high) {
+  body {
+    background: white;
+    color: black;
+  }
+  
+  a {
+    color: #0000EE;
+  }
+  
+  a:hover {
+    color: #FF0000;
+  }
+}

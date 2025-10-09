@@ -1,0 +1,103 @@
+# Docker Compose override example for environment-specific configuration
+# Copy this file to docker-compose.override.yml and customize as needed
+
+version: '3.8'
+
+services:
+  web:
+    environment:
+      # Environment setting
+      - APP_ENV=development
+      
+      # Site Configuration
+      - GAZELLE_SITE_BASE_NAME=Gazelle-Dev
+      - GAZELLE_SITE_HOST=localhost
+      - GAZELLE_SITE_URL=http://localhost:7001
+      
+      # Feature Flags
+      - GAZELLE_DEBUG_MODE=true
+      - GAZELLE_DEBUG_EMAIL=true
+      - GAZELLE_DEBUG_WARNINGS=true
+      - GAZELLE_OPEN_REGISTRATION=true
+      - GAZELLE_DISABLE_IRC=true
+      - GAZELLE_DISABLE_TRACKER=false
+      
+      # Development Settings
+      - GAZELLE_USER_LIMIT=0
+      - GAZELLE_STARTING_INVITES=5
+      - GAZELLE_SCHEDULER_DELAY=1200
+      
+      # Database Configuration (using defaults, but can be overridden)
+      - GAZELLE_MYSQL_HOST=mysql
+      - GAZELLE_MYSQL_DB=gazelle
+      - GAZELLE_MYSQL_RW_USER=gazelle
+      - GAZELLE_MYSQL_RO_USER=gazro
+      
+      - GAZELLE_PG_HOST=pg
+      - GAZELLE_PG_DB=gz
+      - GAZELLE_PG_RW_USER=nyala
+      - GAZELLE_PG_RO_USER=nyro
+      
+      # Service Hosts
+      - GAZELLE_MEMCACHE_HOST=memcached
+      - GAZELLE_SPHINX_HOST=sphinxsearch
+      - GAZELLE_TRACKER_HOST=ocelot
+      
+      # Force config regeneration on container restart
+      - FORCE_CONFIG_REGEN=false
+      
+    # Mount .env file if it exists
+    env_file:
+      - .env
+    
+    # Override container name for development
+    container_name: gazelle-dev-web
+    
+    # Add development-specific volumes
+    volumes:
+      - ./:/var/www
+      - gazelle-dev-storage:/var/lib/gazelle
+      
+  mysql:
+    container_name: gazelle-dev-mysql
+    environment:
+      - MYSQL_DATABASE=gazelle
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+      - MYSQL_ROOT_PASSWORD=sc5tlc9JSCC6
+    volumes:
+      - gazelle-dev-mysql:/var/lib/mysql
+      
+  pg:
+    container_name: gazelle-dev-pg
+    environment:
+      - POSTGRES_DB=gz
+      - POSTGRES_USER=nyala
+      - POSTGRES_PASSWORD=nyalapw
+    volumes:
+      - gazelle-dev-pg:/var/lib/postgresql/data
+      
+  memcached:
+    container_name: gazelle-dev-memcached
+    
+  sphinxsearch:
+    container_name: gazelle-dev-sphinx
+    volumes:
+      - gazelle-dev-sphinx:/var/lib/sphinxsearch
+      
+  ocelot:
+    container_name: gazelle-dev-ocelot
+    volumes:
+      - gazelle-dev-ocelot:/var/lib/ocelot
+
+volumes:
+  gazelle-dev-storage:
+    name: gazelle-dev-storage
+  gazelle-dev-mysql:
+    name: gazelle-dev-mysql
+  gazelle-dev-pg:
+    name: gazelle-dev-pg
+  gazelle-dev-sphinx:
+    name: gazelle-dev-sphinx
+  gazelle-dev-ocelot:
+    name: gazelle-dev-ocelot
