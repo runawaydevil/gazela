@@ -1,45 +1,65 @@
+name: ${COMPOSE_PROJECT_NAME:-gazela}-${ENV:-dev}
+
 services:
   web:
     build: .
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-web-${ENV:-dev}
     ports:
       - 127.0.0.1:7001:80
     depends_on:
-      - memcached
-      - mysql
-      - pg
-      - ocelot
+      mysql:
+        condition: service_healthy
+      pg:
+        condition: service_healthy
+      memcached:
+        condition: service_healthy
     volumes:
       - .:/var/www
       - ./misc/docker/web/nginx.conf:/etc/nginx/sites-available/gazelle.conf
     environment:
-      - ENV=dev
-      # These should match what you set for your mysql container below
+      - ENV=${ENV:-dev}
       - MYSQL_USER=gazelle
       - MYSQL_PASSWORD=password
+      - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-gazela}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
 
   memcached:
-    # remember to update misc/gitlab-ci.yml
     image: memcached:1.6.38-alpine
-
-  pg:
-    image: postgres:orpheus
-    build:
-      context: .
-      dockerfile: misc/pg.Dockerfile
-    ports:
-      - 127.0.0.1:54321:5432
-    volumes:
-      - pg-data:/var/lib/postgresql/data
-    environment:
-      - POSTGRES_USER=nyala
-      - POSTGRES_PASSWORD=nyalapw
-      - POSTGRES_DB=gz
-      - POSTGRES_RO_USER=nyro
-      - POSTGRES_RO_PASS=nyropw
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-memcached-${ENV:-dev}
+    command: ["memcached", "-m", "128", "-I", "4m"]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "11211"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.1'
 
   mysql:
-    # remember to update misc/gitlab-ci.yml
     image: percona:ps-8.0.41-32
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-mysql-${ENV:-dev}
     ports:
       - 127.0.0.1:36000:3306
     volumes:
@@ -60,39 +80,123 @@ services:
       - --log-bin-trust-function-creators=ON
       - --userstat=on
       - --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
-      # neither sphinxsearch or ocelot are compatible with the mysql8 caching_sha2_password plugin
       - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "gazelle", "-ppassword"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+
+  pg:
+    image: postgres:orpheus
+    build:
+      context: .
+      dockerfile: misc/pg.Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-postgres-${ENV:-dev}
+    ports:
+      - 127.0.0.1:54321:5432
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=nyala
+      - POSTGRES_PASSWORD=nyalapw
+      - POSTGRES_DB=gz
+      - POSTGRES_RO_USER=nyro
+      - POSTGRES_RO_PASS=nyropw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nyala -d gz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.25'
 
   sphinxsearch:
     build: misc/docker/sphinxsearch
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-sphinx-${ENV:-dev}
     depends_on:
-      - mysql
-      - web
+      mysql:
+        condition: service_healthy
+      web:
+        condition: service_healthy
     volumes:
       - sphinx-data:/var/lib/sphinxsearch/data/
       - ./misc/docker/sphinxsearch/sphinx.conf:/var/lib/sphinxsearch/conf/sphinx.conf
     environment:
-      # These should match what you set for your mysql container above
       - MYSQL_USER=gazelle
       - MYSQL_PASSWORD=password
+    healthcheck:
+      test: ["CMD", "searchd", "--status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.1'
 
   ocelot:
     build: ./Ocelot
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-ocelot-${ENV:-dev}
     ports:
       - 127.0.0.1:34000:34000
     depends_on:
-      - mysql
-      - web
+      mysql:
+        condition: service_healthy
+      web:
+        condition: service_healthy
     volumes:
       - ./misc/ocelot/ocelot.conf:/srv/ocelot.conf
       - ./misc/ocelot/entrypoint.sh:/srv/entrypoint.sh
     environment:
       - DEVELOPMENT=true
+      - MYSQL_HOST=mysql
       - MYSQL_USER=gazelle
       - MYSQL_PASSWORD=password
+      - MYSQL_DB=gazelle
+      - MYSQL_PORT=3306
     command:
       - bash
       - /srv/entrypoint.sh
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "34000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.1'
 
 volumes:
   mysql-data:

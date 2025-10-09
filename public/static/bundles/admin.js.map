@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "file": "admin.js",
+  "sources": [
+    "../functions/admin.js",
+    "../functions/user_perm.js",
+    "../functions/reports.js",
+    "../functions/reportsv2.js"
+  ],
+  "names": [],
+  "mappings": ""
+}

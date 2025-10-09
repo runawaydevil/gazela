@@ -2,14 +2,28 @@
 *.bak
 *.swp
 
+# Environment files
+.env
+.env.local
+.env.production
+.env.staging
+
+# Development scripts (não devem subir para o repositório)
+convert_docs.py
+
+# OS and system files
 .DS_Store
+__MACOSX/
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Development environment files
 .bash_history
 .docker-init-done
 .cache/
 .config/
-.idea/
-.kiro/
-.vscode/
 .local/
 .npm-global/
 .npm/
@@ -18,7 +32,11 @@
 .phive/
 .profile
 .wine/
-__MACOSX/
+
+# IDE files (keep .kiro/ for Kiro IDE, but ignore .idea/ and .vscode/ settings)
+.kiro/
+.idea/
+.vscode/
 
 /cache
 /coverage
@@ -36,12 +54,19 @@ __MACOSX/
 /misc/docker/mysql/home/.mysql_history
 !/misc/docker/mysql-home/.my.cnf
 
+# Generated CSS files (SASS compiled output)
 /public/static/styles/**/*.css
 /public/static/styles/**/*.css.map
+
+# Exceptions for essential CSS files that should be versioned
 !/public/static/styles/opendyslexic/style.css
 !/public/static/styles/tooltipster/custom.css
 !/public/static/styles/tooltipster/reset.css
 !/public/static/styles/katex/*
+!/public/static/styles/public/style.css
+
+# Custom theme CSS files (add exceptions as needed)
+# !/public/static/styles/your-custom-theme/style.css
 
 /public/static/stylespreview/
 !/public/static/stylespreview/.gitkeep
@@ -49,3 +74,59 @@ __MACOSX/
 /public/static/userscripts/gazelle-json-export.js.txt
 
 .phpunit.result.cache
+
+# Docker volumes and data
+docker-compose.override.yml
+*.log
+
+# Development and deployment files
+/data/
+/logs/
+/storage/
+
+# IDE and editor specific files
+.vscode/settings.json
+.idea/workspace.xml
+.idea/tasks.xml
+*.sublime-project
+*.sublime-workspace
+
+# PHP specific
+composer.phar
+# Note: composer.lock should be committed for production deployments
+# composer.lock
+
+# Temporary files
+*.tmp
+*.temp
+
+# Custom assets and branding
+# Protect custom logos and images that should be versioned
+!/public/static/styles/*/images/logo*.png
+!/public/static/styles/*/images/logo*.jpg
+!/public/static/styles/*/images/logo*.svg
+!/forkimg/
+
+# Custom configuration files that should be versioned
+!/misc/config-templates/custom.php
+!/templates/custom/
+
+# Ocelot specific build artifacts and files
+/Ocelot/.vagrant/
+/Ocelot/*.tar.*
+/Ocelot/MakeFile.in
+/Ocelot/configure
+/Ocelot/config.*
+/Ocelot/cmake-build-debug/
+/Ocelot/autom4te.cache/
+/Ocelot/*.o
+/Ocelot/Makefile
+/Ocelot/.deps/
+/Ocelot/src/ocelot
+/Ocelot/ocelot.conf
+/Ocelot/build/
+/Ocelot/ocelot
+/Ocelot/CMakeFiles/
+/Ocelot/CMakeCache.txt
+/Ocelot/cmake_install.cmake
+/Ocelot/*.cbp

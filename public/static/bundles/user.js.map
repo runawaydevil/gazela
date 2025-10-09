@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "file": "user.js",
+  "sources": [
+    "../functions/user.js",
+    "../functions/user-hover.js",
+    "../functions/user_settings.js",
+    "../functions/user_notifications.js",
+    "../functions/preview_paranoia.js"
+  ],
+  "names": [],
+  "mappings": ""
+}

@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "file": "core.js",
+  "sources": [
+    "../functions/global.js",
+    "../functions/cookie.js",
+    "../functions/bbcode.js",
+    "../functions/notifications.js"
+  ],
+  "names": [],
+  "mappings": ""
+}

@@ -1,0 +1,37 @@
+{
+  "admin.js": {
+    "size": 11849,
+    "hash": "a619c936",
+    "modified": "2025-10-09T20:07:34.472Z"
+  },
+  "browse.js": {
+    "size": 44234,
+    "hash": "748b03a9",
+    "modified": "2025-10-09T20:07:34.521Z"
+  },
+  "core.js": {
+    "size": 25939,
+    "hash": "570d7c60",
+    "modified": "2025-10-09T20:07:34.458Z"
+  },
+  "forum.js": {
+    "size": 19269,
+    "hash": "27755865",
+    "modified": "2025-10-09T20:07:34.496Z"
+  },
+  "media.js": {
+    "size": 33332,
+    "hash": "9ef1e700",
+    "modified": "2025-10-09T20:07:34.534Z"
+  },
+  "torrent.js": {
+    "size": 50148,
+    "hash": "5dcf3768",
+    "modified": "2025-10-09T20:07:34.484Z"
+  },
+  "user.js": {
+    "size": 20473,
+    "hash": "bec0a487",
+    "modified": "2025-10-09T20:07:34.508Z"
+  }
+}

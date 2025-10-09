@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "file": "forum.js",
+  "sources": [
+    "../functions/comments.js",
+    "../functions/textareapreview.class.js",
+    "../functions/forum_search.js",
+    "../functions/subscriptions.js"
+  ],
+  "names": [],
+  "mappings": ""
+}

@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         cron \
         curl \
         default-libmysqlclient-dev \
+        dos2unix \
         mariadb-client \
         sphinxsearch \
     && rm -rf /var/lib/apt/lists/* \
@@ -17,6 +18,7 @@ VOLUME /var/lib/sphinxsearch/conf/
 
 COPY crontab /var/lib/sphinxsearch/conf/
 COPY entrypoint.sh /var/lib/sphinxsearch/conf/
+RUN dos2unix /var/lib/sphinxsearch/conf/entrypoint.sh && chmod +x /var/lib/sphinxsearch/conf/entrypoint.sh
 
 # redirect logs to stdout
 RUN ln -sv /dev/stdout /var/log/sphinxsearch/query.log \

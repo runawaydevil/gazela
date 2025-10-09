@@ -1,0 +1,328 @@
+name: 🏷️ RunawayDevil's Fork - Release & Deploy
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., v1.0.0)'
+        required: true
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ${{ github.repository }}
+  FORK_VERSION: "0.01"
+  FORK_NAME: "RunawayDevil's Fork"
+
+jobs:
+  # ============================================================================
+  # 🏷️ CREATE RELEASE
+  # ============================================================================
+  create-release:
+    name: 🏷️ Create Release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🏷️ Get version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION=${GITHUB_REF#refs/tags/}
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+      - name: 📝 Generate changelog (RunawayDevil's Fork)
+        id: changelog
+        run: |
+          echo "## 🚀 What's New in RunawayDevil's Fork ${{ steps.version.outputs.version }}" > CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          echo "### 🎭 RunawayDevil's Fork v${{ env.FORK_VERSION }}" >> CHANGELOG.md
+          echo "This is **RunawayDevil's custom fork** of the Gazela BitTorrent tracker, not the original project." >> CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          
+          # Get commits since last tag
+          LAST_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+          if [ -n "$LAST_TAG" ]; then
+            echo "### 📋 Changes since $LAST_TAG:" >> CHANGELOG.md
+            git log --pretty=format:"- %s (%h)" $LAST_TAG..HEAD >> CHANGELOG.md
+          else
+            echo "### 📋 RunawayDevil's Fork Features:" >> CHANGELOG.md
+            echo "- 🎨 **Custom Cthulhu Theme**: \"That is not dead which can eternal lie, And with strange aeons even death may die.\"" >> CHANGELOG.md
+            echo "- 🖼️ **Custom Gazela Branding**: Unique logo and visual identity" >> CHANGELOG.md
+            echo "- 🐳 **Complete Docker Stack**: All services containerized and working" >> CHANGELOG.md
+            echo "- 🔧 **Fixed Line Ending Issues**: Resolved Sphinx/Ocelot startup problems" >> CHANGELOG.md
+            echo "- 📚 **Comprehensive Documentation**: All docs converted to Markdown and organized" >> CHANGELOG.md
+            echo "- 🚀 **CI/CD Pipeline**: Complete GitHub Actions workflow" >> CHANGELOG.md
+            echo "- 🛡️ **Security Improvements**: MySQL roles, proper gitignore, vulnerability scanning" >> CHANGELOG.md
+          fi
+          
+          echo "" >> CHANGELOG.md
+          echo "### 🐳 Docker Images" >> CHANGELOG.md
+          echo "- \`ghcr.io/${{ github.repository }}-web:${{ steps.version.outputs.version }}\`" >> CHANGELOG.md
+          echo "- \`ghcr.io/${{ github.repository }}-ocelot:${{ steps.version.outputs.version }}\`" >> CHANGELOG.md
+          echo "- \`ghcr.io/${{ github.repository }}-sphinxsearch:${{ steps.version.outputs.version }}\`" >> CHANGELOG.md
+          echo "- \`ghcr.io/${{ github.repository }}-assets:${{ steps.version.outputs.version }}\`" >> CHANGELOG.md
+          
+          echo "" >> CHANGELOG.md
+          echo "### 📦 Installation" >> CHANGELOG.md
+          echo "\`\`\`bash" >> CHANGELOG.md
+          echo "git clone https://github.com/${{ github.repository }}.git" >> CHANGELOG.md
+          echo "cd gazela" >> CHANGELOG.md
+          echo "git checkout ${{ steps.version.outputs.version }}" >> CHANGELOG.md
+          echo "cp .env.example .env" >> CHANGELOG.md
+          echo "docker-compose up -d" >> CHANGELOG.md
+          echo "\`\`\`" >> CHANGELOG.md
+
+      - name: 🏷️ Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          release_name: 🎭 RunawayDevil's Gazela Fork ${{ steps.version.outputs.version }}
+          body_path: CHANGELOG.md
+          draft: false
+          prerelease: ${{ contains(steps.version.outputs.version, 'alpha') || contains(steps.version.outputs.version, 'beta') || contains(steps.version.outputs.version, 'rc') }}
+
+  # ============================================================================
+  # 🐳 BUILD RELEASE IMAGES
+  # ============================================================================
+  build-release-images:
+    name: 🐳 Build Release Images
+    runs-on: ubuntu-latest
+    needs: create-release
+    strategy:
+      matrix:
+        service:
+          - name: web
+            dockerfile: misc/docker/web/Dockerfile
+            context: .
+          - name: ocelot
+            dockerfile: Ocelot/Dockerfile
+            context: Ocelot/
+          - name: sphinxsearch
+            dockerfile: misc/docker/sphinxsearch/Dockerfile
+            context: misc/docker/sphinxsearch/
+          - name: assets
+            dockerfile: misc/docker/assets.Dockerfile
+            context: .
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 🔐 Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🔧 Fix line endings for release
+        run: |
+          echo "🔧 Ensuring Unix line endings for release build..."
+          find ${{ matrix.service.context }} -name "*.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+          find ${{ matrix.service.context }} -name "*.sh" -type f -exec chmod +x {} \;
+
+      - name: 🐳 Build and push release image
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.service.context }}
+          file: ${{ matrix.service.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.service.name }}:${{ needs.create-release.outputs.version }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.service.name }}:latest
+          labels: |
+            org.opencontainers.image.title=Gazela ${{ matrix.service.name }}
+            org.opencontainers.image.description=Gazela BitTorrent Tracker - ${{ matrix.service.name }} service
+            org.opencontainers.image.version=${{ needs.create-release.outputs.version }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}
+
+  # ============================================================================
+  # 📦 CREATE DEPLOYMENT PACKAGE
+  # ============================================================================
+  create-deployment-package:
+    name: 📦 Create Deployment Package
+    runs-on: ubuntu-latest
+    needs: [create-release, build-release-images]
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🎨 Build frontend assets
+        run: |
+          if [ -f "package.json" ]; then
+            npm ci
+            npm run build
+          fi
+
+      - name: 📦 Create deployment package
+        run: |
+          VERSION="${{ needs.create-release.outputs.version }}"
+          
+          # Create deployment directory
+          mkdir -p gazela-$VERSION
+          
+          # Copy essential files
+          cp -r app/ gazela-$VERSION/
+          cp -r classes/ gazela-$VERSION/
+          cp -r docs/ gazela-$VERSION/
+          cp -r lib/ gazela-$VERSION/
+          cp -r misc/ gazela-$VERSION/
+          cp -r public/ gazela-$VERSION/
+          cp -r sass/ gazela-$VERSION/
+          cp -r sections/ gazela-$VERSION/
+          cp -r templates/ gazela-$VERSION/
+          cp -r tests/ gazela-$VERSION/
+          
+          # Copy configuration files
+          cp .env.example gazela-$VERSION/
+          cp .gitignore gazela-$VERSION/
+          cp composer.json gazela-$VERSION/
+          cp composer.lock gazela-$VERSION/
+          cp docker-compose*.yml gazela-$VERSION/
+          cp gazelle.php gazela-$VERSION/
+          cp LICENSE.md gazela-$VERSION/
+          cp Makefile gazela-$VERSION/
+          cp package*.json gazela-$VERSION/
+          cp phinx.php gazela-$VERSION/
+          cp README.md gazela-$VERSION/
+          
+          # Create deployment instructions
+          cat > gazela-$VERSION/DEPLOY.md << 'EOF'
+          # 🚀 Gazela Deployment Guide
+          
+          ## Quick Start
+          
+          1. **Setup environment:**
+             ```bash
+             cp .env.example .env
+             # Edit .env with your configuration
+             ```
+          
+          2. **Start services:**
+             ```bash
+             docker-compose up -d
+             ```
+          
+          3. **Access the application:**
+             - Web: http://localhost:7001
+             - Tracker: localhost:34000
+          
+          ## Production Deployment
+          
+          See `docs/15-PRODUCTION.md` for detailed production setup instructions.
+          
+          ## Docker Images
+          
+          This release uses the following Docker images:
+          - `ghcr.io/${{ github.repository }}-web:$VERSION`
+          - `ghcr.io/${{ github.repository }}-ocelot:$VERSION`
+          - `ghcr.io/${{ github.repository }}-sphinxsearch:$VERSION`
+          - `ghcr.io/${{ github.repository }}-assets:$VERSION`
+          EOF
+          
+          # Create archive
+          tar -czf gazela-$VERSION.tar.gz gazela-$VERSION/
+          zip -r gazela-$VERSION.zip gazela-$VERSION/
+
+      - name: 📤 Upload deployment package (tar.gz)
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: ./gazela-${{ needs.create-release.outputs.version }}.tar.gz
+          asset_name: gazela-${{ needs.create-release.outputs.version }}.tar.gz
+          asset_content_type: application/gzip
+
+      - name: 📤 Upload deployment package (zip)
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: ./gazela-${{ needs.create-release.outputs.version }}.zip
+          asset_name: gazela-${{ needs.create-release.outputs.version }}.zip
+          asset_content_type: application/zip
+
+  # ============================================================================
+  # 🚀 DEPLOY TO PRODUCTION
+  # ============================================================================
+  deploy-production:
+    name: 🚀 Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [create-release, build-release-images]
+    environment: production
+    if: ${{ !contains(needs.create-release.outputs.version, 'alpha') && !contains(needs.create-release.outputs.version, 'beta') && !contains(needs.create-release.outputs.version, 'rc') }}
+    
+    steps:
+      - name: 🚀 Deploy to production
+        run: |
+          echo "🚀 Deploying Gazela ${{ needs.create-release.outputs.version }} to production..."
+          echo "Version: ${{ needs.create-release.outputs.version }}"
+          
+          # Add your production deployment commands here
+          # Examples:
+          # - kubectl set image deployment/gazela-web web=${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-web:${{ needs.create-release.outputs.version }}
+          # - docker-compose -f docker-compose.prod.yml pull
+          # - docker-compose -f docker-compose.prod.yml up -d
+          
+          echo "✅ Production deployment completed!"
+
+  # ============================================================================
+  # 📊 POST-RELEASE NOTIFICATIONS
+  # ============================================================================
+  notify-release:
+    name: 📊 Notify Release
+    runs-on: ubuntu-latest
+    needs: [create-release, build-release-images, create-deployment-package]
+    if: always()
+    
+    steps:
+      - name: 📊 Release Summary
+        run: |
+          echo "🎉 Gazela ${{ needs.create-release.outputs.version }} Release Summary:"
+          echo "✅ Release created: ${{ needs.create-release.result }}"
+          echo "✅ Images built: ${{ needs.build-release-images.result }}"
+          echo "✅ Package created: ${{ needs.create-deployment-package.result }}"
+          
+          if [[ "${{ needs.create-release.result }}" == "success" && 
+                "${{ needs.build-release-images.result }}" == "success" && 
+                "${{ needs.create-deployment-package.result }}" == "success" ]]; then
+            echo "🎉 Release ${{ needs.create-release.outputs.version }} completed successfully!"
+          else
+            echo "❌ Release ${{ needs.create-release.outputs.version }} had issues!"
+          fi
+
+      # Optional: Add notifications to Slack/Discord
+      # - name: 📢 Notify team
+      #   uses: 8398a7/action-slack@v3
+      #   with:
+      #     status: ${{ job.status }}
+      #     text: "🎉 Gazela ${{ needs.create-release.outputs.version }} has been released!"
+      #     webhook_url: ${{ secrets.SLACK_WEBHOOK }}

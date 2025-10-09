@@ -1,0 +1,218 @@
+name: 🐳 RunawayDevil's Fork - Docker Multi-Service Build
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'misc/docker/**'
+      - 'Ocelot/**'
+      - 'docker-compose*.yml'
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ${{ github.repository }}
+  FORK_VERSION: "0.01"
+  FORK_NAME: "RunawayDevil's Fork"
+
+jobs:
+  # ============================================================================
+  # 🐳 BUILD ALL DOCKER SERVICES
+  # ============================================================================
+  build-services:
+    name: 🐳 Build Docker Services (RunawayDevil's Fork v${{ env.FORK_VERSION }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - name: web
+            dockerfile: misc/docker/web/Dockerfile
+            context: .
+          - name: ocelot
+            dockerfile: Ocelot/Dockerfile
+            context: Ocelot/
+          - name: sphinxsearch
+            dockerfile: misc/docker/sphinxsearch/Dockerfile
+            context: misc/docker/sphinxsearch/
+          - name: assets
+            dockerfile: misc/docker/assets.Dockerfile
+            context: .
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 🔐 Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Critical: Fix line endings for all shell scripts
+      - name: 🔧 Fix line endings (Learned from experience!)
+        run: |
+          echo "🔧 Converting Windows line endings to Unix for ${{ matrix.service.name }}..."
+          
+          # Convert all shell scripts in the service context
+          find ${{ matrix.service.context }} -name "*.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+          
+          # Specifically handle entrypoint scripts that caused us problems
+          if [ -f "${{ matrix.service.context }}/entrypoint.sh" ]; then
+            dos2unix "${{ matrix.service.context }}/entrypoint.sh"
+            chmod +x "${{ matrix.service.context }}/entrypoint.sh"
+            echo "✅ Fixed entrypoint.sh for ${{ matrix.service.name }}"
+          fi
+          
+          # Handle Ocelot specific files
+          if [ "${{ matrix.service.name }}" == "ocelot" ]; then
+            find Ocelot/ -name "*.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+            find Ocelot/ -name "*.sh" -type f -exec chmod +x {} \;
+          fi
+          
+          # Handle Sphinx specific files  
+          if [ "${{ matrix.service.name }}" == "sphinxsearch" ]; then
+            find misc/docker/sphinxsearch/ -name "*.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+            find misc/docker/sphinxsearch/ -name "*.sh" -type f -exec chmod +x {} \;
+          fi
+          
+          echo "✅ Line endings fixed for ${{ matrix.service.name }}"
+
+      - name: 📋 Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.service.name }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: 🐳 Build and push ${{ matrix.service.name }}
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.service.context }}
+          file: ${{ matrix.service.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}
+          build-args: |
+            BUILDKIT_INLINE_CACHE=1
+
+  # ============================================================================
+  # 🧪 TEST DOCKER COMPOSE STACK
+  # ============================================================================
+  test-stack:
+    name: 🧪 Test Complete Docker Stack
+    runs-on: ubuntu-latest
+    needs: build-services
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔐 Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🔧 Fix line endings before testing
+        run: |
+          echo "🔧 Ensuring all shell scripts have Unix line endings..."
+          find . -name "*.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+          find . -name "*.sh" -type f -exec chmod +x {} \;
+
+      - name: 📝 Create test environment file
+        run: |
+          cp .env.example .env
+          echo "COMPOSE_PROJECT_NAME=gazela-ci" >> .env
+          echo "ENV=test" >> .env
+
+      - name: 🚀 Start Docker Compose stack
+        run: |
+          echo "🚀 Starting complete Docker stack..."
+          docker-compose up -d --build
+          
+          echo "⏳ Waiting for services to be healthy..."
+          timeout 300 bash -c '
+            while ! docker-compose ps | grep -q "healthy"; do
+              echo "Waiting for services..."
+              sleep 10
+            done
+          '
+
+      - name: 🔍 Check service health
+        run: |
+          echo "🔍 Checking service health..."
+          docker-compose ps
+          
+          # Check if web service is responding
+          timeout 60 bash -c '
+            while ! curl -f http://localhost:7001 >/dev/null 2>&1; do
+              echo "Waiting for web service..."
+              sleep 5
+            done
+          '
+          echo "✅ Web service is responding"
+          
+          # Check if Ocelot is running (if not restarting)
+          if docker-compose ps ocelot | grep -q "Up"; then
+            echo "✅ Ocelot service is running"
+          else
+            echo "⚠️ Ocelot service issues detected"
+            docker-compose logs ocelot
+          fi
+          
+          # Check if Sphinx is running
+          if docker-compose ps sphinxsearch | grep -q "Up"; then
+            echo "✅ Sphinx service is running"
+          else
+            echo "⚠️ Sphinx service issues detected"
+            docker-compose logs sphinxsearch
+          fi
+
+      - name: 📊 Show service logs on failure
+        if: failure()
+        run: |
+          echo "📊 Service logs for debugging:"
+          docker-compose logs --tail=50
+
+      - name: 🧹 Cleanup
+        if: always()
+        run: |
+          docker-compose down -v
+          docker system prune -f
+
+  # ============================================================================
+  # 🔒 SECURITY SCAN ALL IMAGES
+  # ============================================================================
+  security-scan:
+    name: 🔒 Security Scan
+    runs-on: ubuntu-latest
+    needs: build-services
+    strategy:
+      matrix:
+        service: [web, ocelot, sphinxsearch, assets]
+    
+    steps:
+      - name: 🔒 Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.service }}:latest
+          format: 'sarif'
+          output: 'trivy-${{ matrix.service }}.sarif'
+
+      - name: 📊 Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v2
+        if: always()
+        with:
+          sarif_file: 'trivy-${{ matrix.service }}.sarif'

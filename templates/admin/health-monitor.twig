@@ -1,0 +1,408 @@
+{% extends "layout.twig" %}
+
+{% block title %}Health Monitor{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h2>System Health Monitor</h2>
+</div>
+
+<div class="box pad">
+    <div class="head">Health Status Overview</div>
+    <div id="health-overview" class="pad">
+        <div class="loading">Loading health status...</div>
+    </div>
+</div>
+
+<div class="box pad">
+    <div class="head">Service Details</div>
+    <div class="pad">
+        <div class="health-controls">
+            <label>
+                Check Level:
+                <select id="health-level">
+                    <option value="shallow">Shallow (Basic connectivity)</option>
+                    <option value="deep" selected>Deep (With metrics)</option>
+                    <option value="application">Application (Business logic)</option>
+                </select>
+            </label>
+            <button id="refresh-health" class="button">Refresh</button>
+            <button id="toggle-auto-refresh" class="button">Auto-refresh: OFF</button>
+        </div>
+        <div id="service-details" class="pad">
+            <div class="loading">Loading service details...</div>
+        </div>
+    </div>
+</div>
+
+<div class="box pad">
+    <div class="head">Performance Metrics</div>
+    <div id="performance-metrics" class="pad">
+        <div class="loading">Loading metrics...</div>
+    </div>
+</div>
+
+<div class="box pad">
+    <div class="head">Recommendations</div>
+    <div id="recommendations" class="pad">
+        <div class="loading">Loading recommendations...</div>
+    </div>
+</div>
+
+<style>
+.health-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.health-status.healthy {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.health-status.degraded {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.health-status.unhealthy {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.service-card {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 15px;
+    background: #f9f9f9;
+}
+
+.service-card h4 {
+    margin: 0 0 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.service-details {
+    font-size: 12px;
+    color: #666;
+}
+
+.service-details dt {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.service-details dd {
+    margin: 2px 0 0 15px;
+}
+
+.health-controls {
+    margin-bottom: 15px;
+}
+
+.health-controls label {
+    margin-right: 15px;
+}
+
+.health-controls select {
+    margin-left: 5px;
+}
+
+.health-controls button {
+    margin-left: 10px;
+}
+
+.loading {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 20px;
+}
+
+.error {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    padding: 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.metric-card {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    background: #f9f9f9;
+}
+
+.metric-card h5 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+}
+
+.metric-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.metric-unit {
+    font-size: 12px;
+    color: #666;
+}
+
+.recommendations ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.recommendations li {
+    margin: 5px 0;
+    color: #856404;
+}
+</style>
+
+<script>
+let autoRefreshInterval = null;
+let autoRefreshEnabled = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadHealthStatus();
+    loadMetrics();
+    
+    document.getElementById('refresh-health').addEventListener('click', function() {
+        loadHealthStatus();
+        loadMetrics();
+    });
+    
+    document.getElementById('health-level').addEventListener('change', function() {
+        loadHealthStatus();
+    });
+    
+    document.getElementById('toggle-auto-refresh').addEventListener('click', function() {
+        toggleAutoRefresh();
+    });
+});
+
+function loadHealthStatus() {
+    const level = document.getElementById('health-level').value;
+    
+    // Load overview
+    fetch(`/tools.php?action=health_detailed&level=${level}&recommendations=1`)
+        .then(response => response.json())
+        .then(data => {
+            displayHealthOverview(data);
+            displayServiceDetails(data);
+            displayRecommendations(data.recommendations || []);
+        })
+        .catch(error => {
+            document.getElementById('health-overview').innerHTML = 
+                `<div class="error">Failed to load health status: ${error.message}</div>`;
+        });
+}
+
+function loadMetrics() {
+    fetch('/tools.php?action=metrics')
+        .then(response => response.json())
+        .then(data => {
+            displayMetrics(data);
+        })
+        .catch(error => {
+            document.getElementById('performance-metrics').innerHTML = 
+                `<div class="error">Failed to load metrics: ${error.message}</div>`;
+        });
+}
+
+function displayHealthOverview(data) {
+    const overview = document.getElementById('health-overview');
+    const statusClass = data.overall || 'unhealthy';
+    
+    overview.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3>Overall Status: <span class="health-status ${statusClass}">${statusClass}</span></h3>
+                <p>Last updated: ${new Date(data.timestamp).toLocaleString()}</p>
+                <p>Response time: ${data.response_time_ms}ms</p>
+            </div>
+            <div>
+                <strong>Services Summary:</strong><br>
+                Healthy: ${data.summary.healthy}<br>
+                Degraded: ${data.summary.degraded}<br>
+                Unhealthy: ${data.summary.unhealthy}<br>
+                Total: ${data.summary.total}
+            </div>
+        </div>
+    `;
+}
+
+function displayServiceDetails(data) {
+    const container = document.getElementById('service-details');
+    const services = data.services || {};
+    
+    if (Object.keys(services).length === 0) {
+        container.innerHTML = '<div class="error">No service data available</div>';
+        return;
+    }
+    
+    let html = '<div class="service-grid">';
+    
+    for (const [serviceName, service] of Object.entries(services)) {
+        html += `
+            <div class="service-card">
+                <h4>
+                    ${serviceName.charAt(0).toUpperCase() + serviceName.slice(1)}
+                    <span class="health-status ${service.status}">${service.status}</span>
+                </h4>
+                <dl class="service-details">
+                    <dt>Type:</dt>
+                    <dd>${service.type || 'Unknown'}</dd>
+                    <dt>Response Time:</dt>
+                    <dd>${service.response_time_ms || 0}ms</dd>
+        `;
+        
+        if (service.details) {
+            for (const [key, value] of Object.entries(service.details)) {
+                html += `<dt>${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</dt>`;
+                html += `<dd>${value}</dd>`;
+            }
+        }
+        
+        if (service.metrics) {
+            html += '<dt>Metrics:</dt>';
+            for (const [key, value] of Object.entries(service.metrics)) {
+                html += `<dd>${key.replace(/_/g, ' ')}: ${value}</dd>`;
+            }
+        }
+        
+        if (service.errors && service.errors.length > 0) {
+            html += '<dt>Errors:</dt>';
+            service.errors.forEach(error => {
+                html += `<dd style="color: #721c24;">${error}</dd>`;
+            });
+        }
+        
+        html += '</dl></div>';
+    }
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayMetrics(data) {
+    const container = document.getElementById('performance-metrics');
+    
+    if (!data.system && !data.performance) {
+        container.innerHTML = '<div class="error">No metrics data available</div>';
+        return;
+    }
+    
+    let html = '<div class="metrics-grid">';
+    
+    // System metrics
+    if (data.system) {
+        html += `
+            <div class="metric-card">
+                <h5>System</h5>
+                <div class="metric-value">${data.system.php_version}</div>
+                <div class="metric-unit">PHP Version</div>
+            </div>
+            <div class="metric-card">
+                <h5>Memory Usage</h5>
+                <div class="metric-value">${Math.round(data.system.memory_usage / 1024 / 1024)}</div>
+                <div class="metric-unit">MB</div>
+            </div>
+            <div class="metric-card">
+                <h5>Memory Peak</h5>
+                <div class="metric-value">${Math.round(data.system.memory_peak / 1024 / 1024)}</div>
+                <div class="metric-unit">MB</div>
+            </div>
+        `;
+    }
+    
+    // Performance metrics
+    if (data.performance) {
+        if (data.performance.mysql_query_time_ms) {
+            html += `
+                <div class="metric-card">
+                    <h5>MySQL Query Time</h5>
+                    <div class="metric-value">${data.performance.mysql_query_time_ms}</div>
+                    <div class="metric-unit">ms</div>
+                </div>
+            `;
+        }
+        
+        if (data.performance.cache_operation_time_ms) {
+            html += `
+                <div class="metric-card">
+                    <h5>Cache Operation Time</h5>
+                    <div class="metric-value">${data.performance.cache_operation_time_ms}</div>
+                    <div class="metric-unit">ms</div>
+                </div>
+            `;
+        }
+    }
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayRecommendations(recommendations) {
+    const container = document.getElementById('recommendations');
+    
+    if (!recommendations || recommendations.length === 0) {
+        container.innerHTML = '<p>No recommendations at this time. All systems are operating normally.</p>';
+        return;
+    }
+    
+    let html = '<ul>';
+    recommendations.forEach(rec => {
+        html += `<li>${rec}</li>`;
+    });
+    html += '</ul>';
+    
+    container.innerHTML = html;
+}
+
+function toggleAutoRefresh() {
+    const button = document.getElementById('toggle-auto-refresh');
+    
+    if (autoRefreshEnabled) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshEnabled = false;
+        button.textContent = 'Auto-refresh: OFF';
+        button.classList.remove('button-primary');
+    } else {
+        autoRefreshInterval = setInterval(() => {
+            loadHealthStatus();
+            loadMetrics();
+        }, 30000); // Refresh every 30 seconds
+        autoRefreshEnabled = true;
+        button.textContent = 'Auto-refresh: ON';
+        button.classList.add('button-primary');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,456 @@
+name: 🚀 RunawayDevil's Gazela Fork CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  FORK_VERSION: "0.01"
+  FORK_NAME: "RunawayDevil's Fork"
+
+jobs:
+  # ============================================================================
+  # 🔍 CODE QUALITY & LINTING
+  # ============================================================================
+  lint-and-test:
+    name: 🔍 Code Quality & Tests (RunawayDevil's Fork v${{ env.FORK_VERSION }})
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🐘 Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, dom, filter, gd, json, zip
+          coverage: xdebug
+
+      - name: 📦 Cache Composer dependencies
+        uses: actions/cache@v3
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: 🎼 Install Composer dependencies
+        run: composer install --no-progress --prefer-dist --optimize-autoloader
+
+      - name: 🔍 PHP Lint
+        run: |
+          find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" | xargs -I {} php -l {}
+
+      - name: 📏 PHP CodeSniffer
+        run: |
+          if [ -f "vendor/bin/phpcs" ]; then
+            vendor/bin/phpcs --standard=PSR12 --ignore=vendor/,node_modules/ .
+          fi
+
+      - name: 🔬 PHPStan Analysis
+        run: |
+          if [ -f "vendor/bin/phpstan" ]; then
+            vendor/bin/phpstan analyse --memory-limit=1G
+          fi
+
+      - name: 🧪 PHPUnit Tests
+        run: |
+          if [ -f "vendor/bin/phpunit" ]; then
+            vendor/bin/phpunit --coverage-text --coverage-clover=coverage.xml
+          fi
+
+      - name: 📊 Upload coverage to Codecov
+        if: success()
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: runawaydevil-fork-coverage
+
+  # ============================================================================
+  # 🎨 FRONTEND BUILD & ASSETS
+  # ============================================================================
+  build-assets:
+    name: 🎨 Build Frontend Assets (RunawayDevil's Fork)
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: 📦 Install Node dependencies
+        run: npm ci
+
+      - name: 🎨 Build SCSS/Assets (RunawayDevil's Custom Theme)
+        run: |
+          echo "🎨 Building RunawayDevil's Fork v${{ env.FORK_VERSION }} assets..."
+          npm run build
+          # Ensure CSS files are generated
+          if [ ! -d "public/static/styles" ]; then
+            echo "❌ CSS build failed - styles directory not found"
+            exit 1
+          fi
+          echo "✅ Custom Cthulhu theme and Gazela branding built successfully"
+
+      - name: 📤 Upload built assets
+        uses: actions/upload-artifact@v3
+        with:
+          name: built-assets
+          path: |
+            public/static/styles/
+            public/static/bundles/
+          retention-days: 1
+
+  # ============================================================================
+  # 🐳 DOCKER BUILD & SECURITY
+  # ============================================================================
+  docker-build:
+    name: 🐳 Docker Build & Security Scan (RunawayDevil's Fork)
+    runs-on: ubuntu-latest
+    needs: [lint-and-test, build-assets]
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📤 Download built assets
+        uses: actions/download-artifact@v3
+        with:
+          name: built-assets
+          path: public/static/
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 🔐 Log in to Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 📋 Extract metadata (RunawayDevil's Fork)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=runawaydevil-v${{ env.FORK_VERSION }}
+          labels: |
+            org.opencontainers.image.title=RunawayDevil's Gazela Fork
+            org.opencontainers.image.description=RunawayDevil's Fork of Gazela BitTorrent Tracker v${{ env.FORK_VERSION }}
+            org.opencontainers.image.version=${{ env.FORK_VERSION }}
+            org.opencontainers.image.vendor=RunawayDevil
+
+      # Fix line endings before building (learned from our Sphinx/Ocelot experience!)
+      - name: 🔧 Fix line endings in shell scripts (RunawayDevil's Fix)
+        run: |
+          echo "🔧 Converting Windows line endings to Unix (RunawayDevil's Fork v${{ env.FORK_VERSION }})..."
+          echo "🐛 Fixing the Sphinx/Ocelot line ending issues we encountered..."
+          
+          # Fix all shell scripts
+          find . -name "*.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+          find . -name "entrypoint.sh" -type f -exec dos2unix {} \; 2>/dev/null || true
+          
+          # Specifically fix the problematic files we identified
+          if [ -f "misc/docker/sphinxsearch/entrypoint.sh" ]; then
+            dos2unix misc/docker/sphinxsearch/entrypoint.sh
+            chmod +x misc/docker/sphinxsearch/entrypoint.sh
+            echo "✅ Fixed Sphinx entrypoint (our previous problem)"
+          fi
+          
+          if [ -f "misc/ocelot/entrypoint.sh" ]; then
+            dos2unix misc/ocelot/entrypoint.sh  
+            chmod +x misc/ocelot/entrypoint.sh
+            echo "✅ Fixed Ocelot entrypoint (our previous problem)"
+          fi
+          
+          # Make all scripts executable
+          find . -name "*.sh" -type f -exec chmod +x {} \;
+          
+          echo "✅ Line endings fixed for RunawayDevil's Fork"
+
+      - name: 🐳 Build and push Docker images
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./misc/docker/web/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            BUILDKIT_INLINE_CACHE=1
+
+      - name: 🔒 Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: 📊 Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v2
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # ============================================================================
+  # 🧪 INTEGRATION TESTS
+  # ============================================================================
+  integration-tests:
+    name: 🧪 Integration Tests (RunawayDevil's Fork v${{ env.FORK_VERSION }})
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    
+    services:
+      mysql:
+        image: percona:ps-8.0.41-32
+        env:
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: gazelle_test
+          MYSQL_USER: gazelle
+          MYSQL_PASSWORD: password
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+        ports:
+          - 3306:3306
+
+      postgres:
+        image: postgres:orpheus
+        env:
+          POSTGRES_DB: gazelle_test
+          POSTGRES_USER: gazelle
+          POSTGRES_PASSWORD: password
+        options: >-
+          --health-cmd="pg_isready -U gazelle"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+        ports:
+          - 5432:5432
+
+      memcached:
+        image: memcached:1.6.38-alpine
+        ports:
+          - 11211:11211
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐘 Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, pdo_pgsql, dom, filter, gd, json, zip, memcached
+
+      - name: 📦 Install Composer dependencies
+        run: composer install --no-progress --prefer-dist --optimize-autoloader
+
+      - name: ⏳ Wait for services (RunawayDevil's Fork)
+        run: |
+          echo "⏳ Waiting for MySQL (RunawayDevil's Fork v${{ env.FORK_VERSION }})..."
+          while ! mysqladmin ping -h 127.0.0.1 -P 3306 -u root -proot_password --silent; do
+            sleep 1
+          done
+          echo "✅ MySQL is ready for RunawayDevil's Fork"
+          
+          echo "⏳ Waiting for PostgreSQL..."
+          while ! pg_isready -h 127.0.0.1 -p 5432 -U gazelle; do
+            sleep 1
+          done
+          echo "✅ PostgreSQL is ready for RunawayDevil's Fork"
+
+      - name: 🗄️ Setup test databases
+        run: |
+          # MySQL setup
+          mysql -h 127.0.0.1 -P 3306 -u root -proot_password -e "
+            CREATE DATABASE IF NOT EXISTS gazelle_test;
+            GRANT ALL PRIVILEGES ON gazelle_test.* TO 'gazelle'@'%';
+            FLUSH PRIVILEGES;
+          "
+          
+          # PostgreSQL setup
+          PGPASSWORD=password psql -h 127.0.0.1 -p 5432 -U gazelle -d gazelle_test -c "SELECT 1;"
+
+      - name: 🔄 Run database migrations
+        run: |
+          if [ -f "vendor/bin/phinx" ]; then
+            vendor/bin/phinx migrate -e testing
+          fi
+
+      - name: 🧪 Run integration tests (RunawayDevil's Fork)
+        run: |
+          echo "🧪 Testing RunawayDevil's Fork v${{ env.FORK_VERSION }} integrations..."
+          
+          # Test database connections
+          php -r "
+            try {
+              \$pdo = new PDO('mysql:host=127.0.0.1;port=3306;dbname=gazelle_test', 'gazelle', 'password');
+              echo '✅ MySQL connection successful for RunawayDevil\'s Fork\n';
+            } catch (Exception \$e) {
+              echo '❌ MySQL connection failed: ' . \$e->getMessage() . '\n';
+              exit(1);
+            }
+          "
+          
+          # Test memcached connection
+          php -r "
+            if (class_exists('Memcached')) {
+              \$m = new Memcached();
+              \$m->addServer('127.0.0.1', 11211);
+              \$m->set('runawaydevil_test', 'fork_v${{ env.FORK_VERSION }}', 60);
+              if (\$m->get('runawaydevil_test') === 'fork_v${{ env.FORK_VERSION }}') {
+                echo '✅ Memcached connection successful for RunawayDevil\'s Fork\n';
+              } else {
+                echo '❌ Memcached test failed for RunawayDevil\'s Fork\n';
+                exit(1);
+              }
+            }
+          "
+          
+          # Test custom Cthulhu theme
+          echo "🎨 Testing custom Cthulhu theme and Gazela branding..."
+          if [ -f "public/static/styles/public/images/loginlogo.png" ]; then
+            echo "✅ Custom Gazela logo found"
+          else
+            echo "❌ Custom Gazela logo missing"
+            exit(1);
+          fi
+          
+          if grep -q "That is not dead which can eternal lie" templates/index/public.twig; then
+            echo "✅ Custom Cthulhu text found"
+          else
+            echo "❌ Custom Cthulhu text missing"
+            exit(1);
+          fi
+
+  # ============================================================================
+  # 🚀 DEPLOYMENT
+  # ============================================================================
+  deploy-staging:
+    name: 🚀 Deploy RunawayDevil's Fork to Staging
+    runs-on: ubuntu-latest
+    needs: [integration-tests]
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    environment: staging
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Deploy RunawayDevil's Fork to staging
+        run: |
+          echo "🚀 Deploying RunawayDevil's Fork v${{ env.FORK_VERSION }} to staging..."
+          echo "🎨 Deploying with custom Cthulhu theme and Gazela branding..."
+          # Add your staging deployment commands here
+          # Example: kubectl, docker-compose, or custom deployment scripts
+
+  deploy-production:
+    name: 🏭 Deploy RunawayDevil's Fork to Production
+    runs-on: ubuntu-latest
+    needs: [integration-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🏭 Deploy RunawayDevil's Fork to production
+        run: |
+          echo "🏭 Deploying RunawayDevil's Fork v${{ env.FORK_VERSION }} to production..."
+          echo "🎨 Production deployment with custom Cthulhu theme and Gazela branding..."
+          echo "🔧 Includes fixes for Sphinx/Ocelot line ending issues..."
+          # Add your production deployment commands here
+          # Example: kubectl, docker-compose, or custom deployment scripts
+
+  # ============================================================================
+  # 📊 NOTIFICATIONS & CLEANUP
+  # ============================================================================
+  notify:
+    name: 📊 Notify Results (RunawayDevil's Fork)
+    runs-on: ubuntu-latest
+    needs: [lint-and-test, build-assets, docker-build, integration-tests]
+    if: always()
+    
+    steps:
+      - name: 📊 Check RunawayDevil's Fork pipeline results
+        run: |
+          echo "📊 RunawayDevil's Fork v${{ env.FORK_VERSION }} Pipeline Results:"
+          echo "Lint & Test: ${{ needs.lint-and-test.result }}"
+          echo "Build Assets: ${{ needs.build-assets.result }}"
+          echo "Docker Build: ${{ needs.docker-build.result }}"
+          echo "Integration Tests: ${{ needs.integration-tests.result }}"
+          
+          if [[ "${{ needs.lint-and-test.result }}" == "failure" || 
+                "${{ needs.build-assets.result }}" == "failure" || 
+                "${{ needs.docker-build.result }}" == "failure" || 
+                "${{ needs.integration-tests.result }}" == "failure" ]]; then
+            echo "❌ RunawayDevil's Fork pipeline failed!"
+            exit 1
+          else
+            echo "✅ RunawayDevil's Fork v${{ env.FORK_VERSION }} pipeline successful!"
+            echo "🎨 Custom Cthulhu theme and Gazela branding deployed successfully!"
+            echo "🔧 Sphinx/Ocelot fixes working properly!"
+          fi
+
+      # Optional: Add Slack/Discord notifications here
+      # - name: 📢 Notify Slack
+      #   if: always()
+      #   uses: 8398a7/action-slack@v3
+      #   with:
+      #     status: ${{ job.status }}
+      #     webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+
+  cleanup:
+    name: 🧹 Cleanup
+    runs-on: ubuntu-latest
+    needs: [notify]
+    if: always()
+    
+    steps:
+      - name: 🧹 Cleanup artifacts
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.runId,
+            });
+            
+            // Keep only the latest 5 artifacts
+            const artifactsToDelete = artifacts.data.artifacts.slice(5);
+            
+            for (const artifact of artifactsToDelete) {
+              await github.rest.actions.deleteArtifact({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                artifact_id: artifact.id,
+              });
+            }

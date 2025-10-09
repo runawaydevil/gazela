@@ -325,6 +325,9 @@ switch ($_REQUEST['action'] ?? '') {
     case 'site_options':
         include_once 'development/site_options.php';
         break;
+    case 'health_monitor':
+        include_once 'development/health_monitor.php';
+        break;
 
     case 'periodic':
         $mode = $_REQUEST['mode'] ?? 'view';
@@ -357,6 +360,15 @@ switch ($_REQUEST['action'] ?? '') {
         break;
     case 'get_cc':
         include_once 'services/get_cc.php';
+        break;
+    case 'health':
+        include_once 'services/health.php';
+        break;
+    case 'health_detailed':
+        include_once 'services/health_detailed.php';
+        break;
+    case 'metrics':
+        include_once 'services/metrics.php';
         break;
 
     default:

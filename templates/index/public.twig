@@ -1,20 +1,14 @@
 {{ header('This is a mirage') }}
-{% include 'logo.twig' %}
+{# Updated: {{ "now"|date("Y-m-d H:i:s") }} #}
+<div id="logo" style="text-align: center; margin-top: 60px; margin-bottom: 30px;">
+    <img src="{{ constant('STATIC_SERVER') }}/styles/public/images/loginlogo.png" alt="{{ constant('SITE_NAME') }}" title="{{ constant('SITE_NAME') }}" style="max-width: 300px; height: auto;" />
+</div>
 
 <div class="main">
-<div class="para">Orpheus with his lute made trees<br />
-And the mountain tops that freeze<br />
-Bow themselves when he did sing:<br />
-To his music plants and flowers<br />
-Ever sprung; as sun and showers<br />
-There had made a lasting spring.</div>
+<div class="para">That is not dead which can eternal lie,<br />
+And with strange aeons even death may die.</div>
 
-<div class="para">Every thing that heard him play,<br />
-Even the billows of the sea,<br />
-Hung their heads and then lay by.<br />
-In sweet music is such art,<br />
-Killing care and grief of heart<br />
-Fall asleep, or hearing, die.</div>
+<div class="para">"The Call of Cthulhu" (1928)</div>
 </div>
 
 <div class="actions">

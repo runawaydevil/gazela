@@ -1,0 +1,248 @@
+# Testing environment configuration
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.test.yml up -d
+
+services:
+  web:
+    environment:
+      - ENV=testing
+      - DEBUG=true
+      - XDEBUG_MODE=coverage
+      - HOT_RELOAD=false
+      - OPEN_REGISTRATION=true
+      - DISABLE_TRACKER=true
+      - TEST_MODE=true
+      - PHPUNIT_COVERAGE=true
+    volumes:
+      - .:/var/www
+      - ./tests:/var/www/tests
+      - test-coverage:/var/www/coverage
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Test database with faster settings and in-memory optimizations
+  mysql:
+    environment:
+      - MYSQL_DATABASE=gazelle_test
+      - MYSQL_USER=gazelle_test
+      - MYSQL_PASSWORD=test_password
+      - MYSQL_ROOT_PASSWORD=test_root_password
+      - PERCONA_TELEMETRY_DISABLE=1
+    volumes:
+      - mysql-test-data:/var/lib/mysql
+      - ./misc/docker/mysql/test-init:/docker-entrypoint-initdb.d
+      - ./tests/fixture/mysql:/test-fixtures
+    command:
+      - mysqld
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --innodb-buffer-pool-size=256M
+      - --innodb-log-file-size=64M
+      - --innodb-flush-log-at-trx-commit=2
+      - --innodb-flush-method=O_DIRECT
+      - --sync-binlog=0
+      - --skip-log-bin
+      - --max-connections=100
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.25'
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "gazelle_test", "-ptest_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  pg:
+    environment:
+      - POSTGRES_USER=nyala_test
+      - POSTGRES_PASSWORD=test_password
+      - POSTGRES_DB=gz_test
+      - POSTGRES_RO_USER=nyro_test
+      - POSTGRES_RO_PASS=test_ro_password
+      - POSTGRES_LOG_STATEMENT=none
+      - POSTGRES_SHARED_BUFFERS=256MB
+      - POSTGRES_EFFECTIVE_CACHE_SIZE=512MB
+      - POSTGRES_FSYNC=off
+      - POSTGRES_SYNCHRONOUS_COMMIT=off
+      - POSTGRES_CHECKPOINT_SEGMENTS=32
+      - POSTGRES_CHECKPOINT_COMPLETION_TARGET=0.9
+      - POSTGRES_WAL_BUFFERS=16MB
+    volumes:
+      - pg-test-data:/var/lib/postgresql/data
+      - ./tests/fixture/postgres:/test-fixtures
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.1'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nyala_test -d gz_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  memcached:
+    command: ["memcached", "-m", "64", "-I", "1m"]
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.25'
+        reservations:
+          memory: 64M
+          cpus: '0.05'
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "11211"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  sphinxsearch:
+    environment:
+      - SPHINX_LOG_LEVEL=warning
+      - MYSQL_USER=gazelle_test
+      - MYSQL_PASSWORD=test_password
+    volumes:
+      - sphinx-test-data:/var/lib/sphinxsearch/data/
+      - ./misc/docker/sphinxsearch/test-sphinx.conf:/var/lib/sphinxsearch/conf/sphinx.conf
+      - ./tests/fixture/sphinx:/test-fixtures
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.1'
+    healthcheck:
+      test: ["CMD", "searchd", "--status"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  ocelot:
+    environment:
+      - DEVELOPMENT=true
+      - LOG_LEVEL=warning
+      - MYSQL_USER=gazelle_test
+      - MYSQL_PASSWORD=test_password
+      - TEST_MODE=true
+    volumes:
+      - ./misc/ocelot/test-ocelot.conf:/srv/ocelot.conf
+      - ./misc/ocelot/entrypoint.sh:/srv/entrypoint.sh
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.25'
+        reservations:
+          memory: 64M
+          cpus: '0.05'
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "34000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Test runner service for automated testing
+  test-runner:
+    build:
+      context: .
+      dockerfile: misc/docker/test.Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-test-runner
+    volumes:
+      - .:/var/www
+      - test-coverage:/var/www/coverage
+      - test-results:/var/www/test-results
+    environment:
+      - ENV=testing
+      - PHPUNIT_COVERAGE=true
+      - CYPRESS_baseUrl=http://web
+    depends_on:
+      web:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      pg:
+        condition: service_healthy
+    command: ["tail", "-f", "/dev/null"]  # Keep container running for manual test execution
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.25'
+
+  # Selenium for browser testing
+  selenium:
+    image: selenium/standalone-chrome:latest
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-selenium
+    ports:
+      - "4444:4444"
+      - "7900:7900"  # VNC port for debugging
+    environment:
+      - SE_VNC_NO_PASSWORD=1
+      - SE_SCREEN_WIDTH=1920
+      - SE_SCREEN_HEIGHT=1080
+    volumes:
+      - /dev/shm:/dev/shm
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/wd/hub/status"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+# Test-specific volumes (can be ephemeral)
+volumes:
+  mysql-test-data:
+    driver: local
+  pg-test-data:
+    driver: local
+  sphinx-test-data:
+    driver: local
+  test-coverage:
+    driver: local
+  test-results:
+    driver: local
+
+# Test network configuration
+networks:
+  default:
+    name: ${COMPOSE_PROJECT_NAME:-gazela}-test-network
+    driver: bridge

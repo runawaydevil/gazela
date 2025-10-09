@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "file": "torrent.js",
+  "sources": [
+    "../functions/torrent.js",
+    "../functions/upload.js",
+    "../functions/validate_upload.js",
+    "../functions/cover_art.js",
+    "../functions/release_sort.js"
+  ],
+  "names": [],
+  "mappings": ""
+}

@@ -45,3 +45,11 @@ temp/
 phpunit.xml
 .eslintrc*
 .prettierrc*
+
+# Ocelot specific build artifacts
+Ocelot/build/
+Ocelot/ocelot
+Ocelot/CMakeFiles/
+Ocelot/CMakeCache.txt
+Ocelot/cmake_install.cmake
+Ocelot/*.cbp

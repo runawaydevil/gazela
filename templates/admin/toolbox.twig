@@ -114,6 +114,7 @@
 {{ _self.category('Development', [
     ['Cache/DB stats',        'tools.php?action=service_stats',            viewer.permitted('site_debug')],
     ['Cache Inspector',       'tools.php?action=clear_cache',              viewer.permitted('site_debug')],
+    ['Health Monitor',        'tools.php?action=health_monitor',           viewer.permitted('admin_manage_permissions')],
     ['Mysql Inspector',       'tools.php?action=db-mysql',                 viewer.permitted('site_database_specifics')],
     ['Pg inspector',          'tools.php?action=db-pg',                    viewer.permitted('site_database_specifics')],
     ['Error Analysis',        'tools.php?action=analysis_list',            viewer.permitted('site_analysis')],

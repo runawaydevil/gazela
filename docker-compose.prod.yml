@@ -1,0 +1,334 @@
+# Production environment configuration
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  web:
+    environment:
+      - ENV=production
+      - DEBUG=false
+      - XDEBUG_MODE=off
+      - HOT_RELOAD=false
+      - OPEN_REGISTRATION=false
+      - PHP_OPCACHE_ENABLE=1
+      - PHP_OPCACHE_MEMORY_CONSUMPTION=256
+      - PHP_OPCACHE_MAX_ACCELERATED_FILES=20000
+      - PHP_OPCACHE_VALIDATE_TIMESTAMPS=0
+    volumes:
+      # Remove development volumes, only keep essential ones
+      - ./public/static:/var/www/public/static:ro
+      - ./templates:/var/www/templates:ro
+      - web-logs:/var/log/nginx
+      - web-logs:/var/log/php
+    ports:
+      - "80:80"
+      - "443:443"
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '4.0'
+        reservations:
+          memory: 2G
+          cpus: '1.0'
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 30s
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "https://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  mysql:
+    environment:
+      - MYSQL_GENERAL_LOG=0
+      - MYSQL_SLOW_QUERY_LOG=1
+      - MYSQL_SLOW_QUERY_LOG_FILE=/var/lib/mysql/slow.log
+      - MYSQL_LONG_QUERY_TIME=2
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - mysql-logs:/var/log/mysql
+      - ./misc/docker/mysql/prod-config:/etc/mysql/conf.d:ro
+    command:
+      - mysqld
+      - --group-concat-max-len=1048576
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --log-bin-trust-function-creators=ON
+      - --userstat=on
+      - --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+      - --default-authentication-plugin=mysql_native_password
+      - --slow-query-log=1
+      - --long-query-time=2
+      - --innodb-buffer-pool-size=2G
+      - --innodb-log-file-size=256M
+      - --max-connections=500
+      - --query-cache-size=0
+      - --query-cache-type=0
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '4.0'
+        reservations:
+          memory: 2G
+          cpus: '1.0'
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "gazelle", "-ppassword"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+  pg:
+    environment:
+      - POSTGRES_LOG_STATEMENT=none
+      - POSTGRES_LOG_MIN_DURATION_STATEMENT=5000
+      - POSTGRES_SHARED_PRELOAD_LIBRARIES=pg_stat_statements
+      - POSTGRES_MAX_CONNECTIONS=200
+      - POSTGRES_SHARED_BUFFERS=1GB
+      - POSTGRES_EFFECTIVE_CACHE_SIZE=3GB
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - pg-logs:/var/log/postgresql
+      - ./misc/docker/postgres/prod-config:/etc/postgresql/conf.d:ro
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nyala -d gz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+  memcached:
+    command: ["memcached", "-m", "1024", "-I", "4m", "-c", "2048"]
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+          cpus: '1.0'
+        reservations:
+          memory: 1G
+          cpus: '0.25'
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "11211"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "2"
+
+  sphinxsearch:
+    environment:
+      - SPHINX_LOG_LEVEL=warning
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+    volumes:
+      - sphinx-data:/var/lib/sphinxsearch/data/
+      - sphinx-logs:/var/log/sphinxsearch
+      - ./misc/docker/sphinxsearch/prod-sphinx.conf:/var/lib/sphinxsearch/conf/sphinx.conf:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.25'
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "searchd", "--status"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "2"
+
+  ocelot:
+    environment:
+      - DEVELOPMENT=false
+      - LOG_LEVEL=warning
+      - MYSQL_USER=gazelle
+      - MYSQL_PASSWORD=password
+    volumes:
+      - ./misc/ocelot/prod-ocelot.conf:/srv/ocelot.conf:ro
+      - ./misc/ocelot/entrypoint.sh:/srv/entrypoint.sh:ro
+      - ocelot-logs:/var/log/ocelot
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "34000"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "2"
+
+  # Nginx reverse proxy for production
+  nginx:
+    image: nginx:alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-gazela}-nginx-prod
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./misc/docker/nginx/prod-nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./misc/docker/nginx/ssl:/etc/nginx/ssl:ro
+      - nginx-logs:/var/log/nginx
+    depends_on:
+      web:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.1'
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+# Production volumes with proper drivers and backup configurations
+volumes:
+  mysql-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/lib/gazela/mysql
+  pg-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/lib/gazela/postgres
+  sphinx-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/lib/gazela/sphinx
+  web-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/log/gazela/web
+  mysql-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/log/gazela/mysql
+  pg-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/log/gazela/postgres
+  sphinx-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/log/gazela/sphinx
+  ocelot-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/log/gazela/ocelot
+  nginx-logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/log/gazela/nginx
+
+# Production network configuration
+networks:
+  default:
+    name: ${COMPOSE_PROJECT_NAME:-gazela}-prod-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
