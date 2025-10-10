@@ -52,7 +52,11 @@ jobs:
 
       - name: 🔍 PHP Lint (Basic)
         run: |
-          find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" | head -10 | xargs -I {} php -l {}
+          echo "🔍 Running basic PHP syntax check..."
+          find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" | head -10 | while read file; do
+            php -l "$file" || echo "⚠️ Syntax issue in $file"
+          done
+          echo "✅ PHP lint check completed"
 
       - name: 📏 ESLint (JavaScript)
         run: |

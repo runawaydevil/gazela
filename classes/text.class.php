@@ -356,7 +356,8 @@ class Text {
 
         switch ($info['path'] ?? '') {
             case '/artist.php':
-                return new \Gazelle\Manager\Artist()->findById((int)($args['id'] ?? 0))?->link();
+                $artist = new \Gazelle\Manager\Artist()->findById((int)($args['id'] ?? 0));
+                return $artist?->link();
 
             case '/collages.php':
                 if (!isset($args['id']) && !isset($args['collageid'])) {
