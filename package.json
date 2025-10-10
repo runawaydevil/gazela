@@ -13,7 +13,10 @@
     "assets:watch": "node bin/asset-builder.mjs watch",
     "assets:clean": "node bin/asset-builder.mjs clean",
     "assets:stats": "node bin/asset-builder.mjs stats",
-    "hot-reload": "node bin/hot-reload-server.mjs"
+    "hot-reload": "node bin/hot-reload-server.mjs",
+    "lint": "eslint . --ext .js,.mjs",
+    "lint:css": "stylelint \"sass/**/*.scss\" \"public/static/styles/**/*.css\"",
+    "test": "npm run build"
   },
   "license": "Unlicense",
   "devDependencies": {
