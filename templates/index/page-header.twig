@@ -16,6 +16,39 @@
 </form>
 <div id="wrapper">
 <h1 class="site_name">{{ constant('SITE_NAME') }}</h1>
+
+{# Custom Gazela Header Component #}
+<header class="gazela-header">
+    <div class="gazela-header__container">
+        <div class="gazela-header__logo">
+            <a href="index.php">
+                <img src="{{ constant('STATIC_SERVER') }}/assets/gazela-nobk.png" alt="Gazela" class="gazela-logo">
+            </a>
+        </div>
+        <div class="gazela-header__title">
+            <h1>Gazela</h1>
+            <span class="gazela-header__title__subtitle">RunawayDevil's Fork</span>
+        </div>
+        <div class="gazela-header__navigation">
+            {# Mobile toggle button #}
+            <button class="gazela-header-mobile-toggle" onclick="toggleMobileNav()">☰</button>
+            {# Main navigation menu #}
+            <ul class="nav-menu" id="gazela-nav-menu">
+                <li><a href="index.php"{{ _self.active(document == 'index') }}>Home</a></li>
+                <li><a href="torrents.php"{{ _self.active(document == 'torrents') }}>Torrents</a></li>
+                <li><a href="collages.php"{{ _self.active(document == 'collages') }}>Collages</a></li>
+                <li><a href="requests.php"{{ _self.active(document == 'requests') }}>Requests</a></li>
+                <li><a href="forums.php"{{ _self.active(document == 'forums') }}>Forums</a></li>
+                <li><a href="chat.php"{{ _self.active(document == 'chat') }}>IRC</a></li>
+                <li><a href="top10.php"{{ _self.active(document == 'top10') }}>Top 10</a></li>
+                <li><a href="rules.php"{{ _self.active(document == 'rules') }}>Rules</a></li>
+                <li><a href="wiki.php"{{ _self.active(document == 'wiki') }}>Wiki</a></li>
+                <li><a href="staff.php"{{ _self.active(document == 'staff') }}>Staff</a></li>
+            </ul>
+        </div>
+    </div>
+</header>
+
 <div id="header">
 <div id="logo"><a href="index.php"></a></div>
 <div id="userinfo">
@@ -175,3 +208,33 @@
 {%  endif %}
 </div>
 {% endif %}
+
+<script>
+// Gazela Header Mobile Navigation Toggle
+function toggleMobileNav() {
+    const navMenu = document.getElementById('gazela-nav-menu');
+    if (navMenu) {
+        navMenu.classList.toggle('active');
+    }
+}
+
+// Close mobile nav when clicking outside
+document.addEventListener('click', function(event) {
+    const navMenu = document.getElementById('gazela-nav-menu');
+    const toggleButton = document.querySelector('.gazela-header-mobile-toggle');
+    
+    if (navMenu && toggleButton && 
+        !navMenu.contains(event.target) && 
+        !toggleButton.contains(event.target)) {
+        navMenu.classList.remove('active');
+    }
+});
+
+// Close mobile nav when window is resized to desktop size
+window.addEventListener('resize', function() {
+    const navMenu = document.getElementById('gazela-nav-menu');
+    if (navMenu && window.innerWidth > 767) {
+        navMenu.classList.remove('active');
+    }
+});
+</script>

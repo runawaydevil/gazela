@@ -1,0 +1,915 @@
+/*
+Gazela Theme: Based on Postmod stylesheet
+Customized for RunawayDevil's Gazela Fork with Cthulhu colors and custom header
+*/
+
+@namespace url(http://www.w3.org/1999/xhtml);
+@namespace svg url(http://www.w3.org/2000/svg);
+
+/* ===== GAZELA COLOR SCHEME ===== */
+:root {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #0f0f0f;
+  --bg-accent: #2d5a27;
+  --text-primary: #e0e0e0;
+  --text-secondary: #b0b0b0;
+  --text-muted: #808080;
+  --accent-gold: #d4af37;
+  --accent-green: #4a6741;
+  --accent-green-light: #3d7a37;
+  --border-primary: #2a2a2a;
+  --transition-fast: 0.2s ease;
+  --shadow-light: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== GLOBAL STYLES ===== */
+* {
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  width: 100%;
+}
+
+body {
+  background: var(--bg-primary) url("images/wood.jpg") no-repeat fixed;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 9pt;
+  color: var(--text-primary);
+  background-size: cover;
+}
+
+.forum_post pre {
+  max-width: 660px;
+  max-height: 500px;
+  overflow: auto;
+}
+
+table tbody,
+.main_column,
+.sidebar,
+.box,
+.thin,
+.pad,
+#threadpoll,
+#poll {
+  color: var(--text-primary);
+}
+
+/* ===== GAZELA HEADER COMPONENT ===== */
+.gazela-header {
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-accent) 100%);
+  border-bottom: 3px solid var(--accent-gold);
+  box-shadow: var(--shadow-medium);
+  position: relative;
+  z-index: 1000;
+  margin-bottom: 20px;
+  display: block !important;
+  visibility: visible !important;
+}
+
+.gazela-header__container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.gazela-header__logo {
+  flex-shrink: 0;
+  margin-right: 20px;
+}
+
+.gazela-header__logo .gazela-logo {
+  height: 60px;
+  width: auto;
+  transition: transform var(--transition-fast);
+  filter: drop-shadow(var(--shadow-light));
+}
+
+.gazela-header__logo .gazela-logo:hover {
+  transform: scale(1.05);
+}
+
+.gazela-header__title {
+  flex-grow: 1;
+  margin-right: 20px;
+}
+
+.gazela-header__title h1 {
+  color: var(--accent-gold);
+  font-size: 2.2rem;
+  font-weight: bold;
+  margin: 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1px;
+}
+
+.gazela-header__title__subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-style: italic;
+  display: block;
+  margin-top: 2px;
+}
+
+.gazela-header__navigation {
+  flex-shrink: 0;
+}
+
+.gazela-header__navigation .nav-menu {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 15px;
+}
+
+.gazela-header__navigation .nav-menu li a {
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: all var(--transition-fast);
+  font-weight: 500;
+  display: block;
+}
+
+.gazela-header__navigation .nav-menu li a:hover {
+  background-color: rgba(212, 175, 55, 0.2);
+  color: var(--accent-gold);
+  transform: translateY(-1px);
+}
+
+.gazela-header__navigation .nav-menu li a.active {
+  background-color: var(--accent-gold);
+  color: var(--bg-primary);
+}
+
+/* Mobile toggle button */
+.gazela-header-mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* ===== LINKS ===== */
+a {
+  text-decoration: none;
+  border: none;
+  color: var(--accent-gold);
+}
+
+a img {
+  border: 0;
+}
+
+svg|a {
+  fill: var(--accent-green);
+}
+
+svg|a:hover {
+  fill: var(--accent-gold);
+}
+
+table tbody a,
+.main_column a,
+.sidebar a,
+.box a {
+  color: var(--accent-green);
+}
+
+table tbody a:hover,
+.main_column a:hover,
+.sidebar a:hover,
+.box a:hover {
+  color: var(--accent-gold);
+}
+
+#header a:hover,
+.linkbox a:hover {
+  text-decoration: underline;
+}
+
+/* ===== HEADERS ===== */
+h1,
+h2,
+h3 {
+  margin: 5px 0;
+  color: var(--text-primary);
+  font-family: Arial, sans-serif;
+}
+
+h1 a:hover,
+h2 a:hover,
+h3 a:hover {
+  text-decoration: underline;
+}
+
+.box h1,
+.box h2,
+.box h3,
+.box h4,
+.box2 h1,
+.box2 h2,
+.box2 h3,
+.box2 h4 {
+  color: var(--accent-gold);
+  font-size: 11pt;
+  font-weight: bold;
+}
+
+/* ===== LAYOUT ===== */
+#wrapper {
+  padding: 0;
+}
+
+#header {
+  width: 1000px;
+  margin: 0 auto;
+  height: 173px;
+  padding: 0;
+}
+
+#content {
+  width: 1000px;
+  margin: 0 auto;
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  background: transparent url("images/content.png");
+  padding: 40px 22px;
+  overflow: hidden;
+}
+
+#footer {
+  background: transparent url("images/bg_footer.png");
+  margin-top: 40px;
+  width: 100%;
+  text-align: center;
+  padding: 1em 0;
+  color: #CCC;
+  font-size: 8pt;
+}
+
+#footer::after {
+  content: url("../../forkimg/gazela-nobk.png");
+}
+
+/* ===== HIDE ORIGINAL ELEMENTS ===== */
+#logo {
+  display: none;
+}
+
+.site_name {
+  display: none;
+}
+
+/* ===== USERINFO ===== */
+#userinfo {
+  position: absolute;
+  color: var(--text-primary);
+  width: 950px;
+  font-size: 8pt;
+}
+
+#userinfo_major {
+  position: absolute;
+  width: 609px;
+  margin: 110px 0 0 400px;
+  text-align: right;
+}
+
+#userinfo_username {
+  position: absolute;
+  margin: 94px 0 0 11px;
+}
+
+#userinfo_stats {
+  margin: 74px 0 0 11px;
+  position: absolute;
+}
+
+#userinfo_stats li span {
+  color: var(--text-primary);
+}
+
+#userinfo_minor {
+  position: absolute;
+  width: 295px;
+  margin: 70px 0 0 718px;
+  text-align: right;
+  float: right;
+}
+
+#userinfo_minor li a {
+  color: var(--text-primary);
+}
+
+#userinfo ul li {
+  display: inline;
+  margin: 0 0.1em;
+  line-height: 20px;
+  vertical-align: middle;
+  padding: 0;
+}
+
+#userinfo a,
+#alerts a {
+  color: var(--accent-gold);
+}
+
+/* ===== HIDE ORIGINAL MENU ===== */
+#menu {
+  display: none !important;
+}
+
+/* ===== SEARCHBARS ===== */
+#searchbars {
+  position: absolute;
+  top: 132px;
+  width: 1000px;
+  margin: 0;
+}
+
+#searchbars input {
+  width: 122px;
+  border: 1px solid var(--text-primary);
+  padding: 0 2px 0 10px;
+  font-family: Helvetica, Arial, sans-serif;
+  height: 22px;
+  background: url("images/content_light.png") transparent;
+  color: var(--text-primary);
+  border-radius: 4px;
+  box-shadow: 0 2px rgba(0, 0, 0, 0.5);
+}
+
+#searchbars input:active,
+#searchbars input:focus {
+  background: url("images/content.png");
+  border: 1px solid var(--accent-gold);
+}
+
+#searchbars ul {
+  padding: 0;
+  list-style: none;
+  display: block;
+}
+
+#searchbars ul li {
+  float: left;
+  position: relative;
+  list-style: none;
+  margin: 0;
+}
+
+/* ===== ALERTS ===== */
+#alerts {
+  background: transparent url("images/content.png");
+  box-shadow: 1px 3px rgba(0, 0, 0, 0.5);
+  color: var(--text-primary);
+  margin: -151px 0 0 327px;
+  padding: 4px 9px;
+  position: absolute;
+  text-align: center;
+  width: 320px;
+}
+
+/* ===== MAIN LAYOUT ===== */
+.thin {
+  width: 1000px;
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.linkbox {
+  text-align: center;
+  padding: 5px;
+  color: #FCFCFC;
+}
+
+.center {
+  text-align: center;
+}
+
+.right {
+  text-align: right;
+}
+
+.pad {
+  padding: 1em;
+}
+
+.sidebar .pad {
+  padding: 10px;
+}
+
+.box {
+  font-size: 9pt;
+  background: linear-gradient(145deg, rgba(26, 26, 26, 0.95), rgba(45, 90, 39, 0.1));
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: var(--shadow-light);
+  color: var(--text-primary);
+}
+
+.box2 {
+  font-size: 9pt;
+  background: linear-gradient(145deg, rgba(26, 26, 26, 0.95), rgba(45, 90, 39, 0.1));
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  margin-bottom: 15px;
+  box-shadow: var(--shadow-light);
+  color: var(--text-primary);
+}
+
+.sidebar {
+  float: right;
+  width: 250px;
+}
+
+.main_column {
+  width: 738px;
+}
+
+.main_column table {
+  margin-bottom: 10px;
+}
+
+/* ===== TABLES ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border: none;
+  box-shadow: 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+tr {
+  border: none;
+  background-color: rgba(26, 26, 26, 0.8);
+}
+
+tr.rowa {
+  background-color: rgba(15, 15, 15, 0.9);
+}
+
+tr.rowb {
+  background-color: rgba(26, 26, 26, 0.7);
+}
+
+td,
+th {
+  border: none;
+  padding: 5px;
+  text-align: left;
+}
+
+.colhead,
+.colhead_dark,
+.head {
+  padding: 4px;
+  background: var(--bg-primary) url("images/table_header_dark.png") repeat-x;
+  border-bottom: 1px solid var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.colhead a,
+.colhead_dark a,
+.head a {
+  color: var(--text-primary);
+}
+
+/* ===== FORMS ===== */
+input[type=button],
+input[type=submit] {
+  background: linear-gradient(135deg, var(--bg-accent), var(--accent-green));
+  display: inline-block;
+  padding: 8px 12px;
+  margin: 3px;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: 4px;
+  box-shadow: var(--shadow-light);
+  border: 1px solid var(--accent-gold);
+  cursor: pointer;
+  font-size: 9pt;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+input[type=button]:hover,
+input[type=submit]:hover {
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-green-light));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-medium);
+  color: var(--text-primary);
+}
+
+input[type=text],
+input[type=email],
+input[type=password],
+input[type=search] {
+  background: rgba(26, 26, 26, 0.9);
+  display: inline-block;
+  padding: 6px 10px;
+  margin: 3px;
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  font-size: 9pt;
+  transition: all var(--transition-fast);
+}
+
+input[type=text]:hover,
+input[type=text]:focus,
+input[type=email]:hover,
+input[type=email]:focus,
+input[type=search]:hover,
+input[type=search]:focus,
+input[type=password]:hover,
+input[type=password]:focus {
+  background-color: rgba(45, 90, 39, 0.2);
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+select,
+select:active,
+select:focus {
+  background: rgba(26, 26, 26, 0.9);
+  display: inline-block;
+  margin: 3px;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 9pt;
+  transition: all var(--transition-fast);
+}
+
+select:hover {
+  border-color: var(--accent-gold);
+  background-color: rgba(45, 90, 39, 0.2);
+}
+
+option,
+option:active,
+option:focus {
+  background: rgba(26, 26, 26, 0.95);
+  padding: 4px;
+  margin: 0;
+  color: var(--text-primary);
+  text-decoration: none;
+  border: 0;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 9pt;
+}
+
+/* ===== TORRENT TABLES ===== */
+.torrent_table tr {
+  vertical-align: top;
+}
+
+.torrent_table tr.group {
+  background-color: rgba(45, 90, 39, 0.3);
+}
+
+.torrent_table tr.group_torrent {
+  background-color: rgba(26, 26, 26, 0.8);
+  border-bottom: 1px solid var(--border-primary);
+}
+
+tr.group_torrent td,
+tr.group td,
+tr.torrent td {
+  color: var(--text-primary);
+}
+
+.torrent_table.grouping tr.torrent,
+.torrent_table.no_grouping tr.torrent {
+  background-color: rgba(45, 90, 39, 0.2);
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+  .gazela-header__container {
+    flex-direction: column;
+    text-align: center;
+    padding: 10px 15px;
+  }
+
+  .gazela-header__logo {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+
+  .gazela-header__title {
+    margin-right: 0;
+    margin-bottom: 15px;
+  }
+
+  .gazela-header-mobile-toggle {
+    display: block;
+  }
+
+  .gazela-header__navigation .nav-menu {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    background-color: rgba(26, 26, 26, 0.95);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+
+  .gazela-header__navigation .nav-menu.active {
+    display: flex;
+  }
+}
+
+/* ===== UTILITY CLASSES ===== */
+.username {
+  color: var(--accent-gold) !important;
+  font-weight: bold;
+}
+
+.stat {
+  color: var(--accent-gold);
+  font-weight: 500;
+}
+
+.brackets {
+  color: var(--text-secondary);
+}
+
+.brackets:before {
+  content: "[";
+  color: var(--text-muted);
+}
+
+.brackets:after {
+  content: "]";
+  color: var(--text-muted);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gazela-header {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* ===== ACCESSIBILITY ===== */
+*:focus {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--accent-gold);
+  color: var(--bg-primary);
+}
+
+/* ===== SECTIONS MENU IMPROVEMENTS ===== */
+.sidebar .box h3,
+.sidebar .box h4 {
+  font-size: 10pt !important;
+  color: var(--accent-gold) !important;
+  font-weight: bold;
+  margin: 10px 0 5px 0;
+}
+
+.sidebar .box ul li {
+  font-size: 9pt;
+  margin: 3px 0;
+  line-height: 1.3;
+}
+
+.sidebar .box ul li a {
+  color: var(--text-primary) !important;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+  font-size: 9pt;
+}
+
+.sidebar .box ul li a:hover {
+  color: var(--accent-gold) !important;
+  text-decoration: underline;
+}
+
+/* ===== FORM IMPROVEMENTS ===== */
+.box input[type=text],
+.box input[type=email],
+.box input[type=password],
+.box select,
+.box textarea {
+  background: rgba(15, 15, 15, 0.9) !important;
+  border: 1px solid var(--border-primary) !important;
+  color: var(--text-primary) !important;
+  font-size: 9pt;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.box input[type=text]:focus,
+.box input[type=email]:focus,
+.box input[type=password]:focus,
+.box select:focus,
+.box textarea:focus {
+  border-color: var(--accent-gold) !important;
+  background: rgba(45, 90, 39, 0.1) !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+/* ===== TABLE IMPROVEMENTS ===== */
+.box table,
+.box2 table {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.box table td,
+.box2 table td,
+.box table th,
+.box2 table th {
+  color: var(--text-primary);
+  font-size: 9pt;
+  padding: 8px;
+}
+
+.box .colhead,
+.box2 .colhead {
+  background: linear-gradient(135deg, var(--bg-accent), var(--accent-green)) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ===== CHECKBOX AND RADIO IMPROVEMENTS ===== */
+input[type=checkbox],
+input[type=radio] {
+  margin: 3px 6px 3px 0;
+  transform: scale(1.1);
+}
+
+/* ===== LABEL IMPROVEMENTS ===== */
+label {
+  color: var(--text-primary);
+  font-size: 9pt;
+  cursor: pointer;
+}
+
+/* ===== SPECIFIC FIXES FOR SETTINGS PAGE ===== */
+#settings_sections {
+  background: transparent !important;
+}
+
+#settings_sections .box {
+  background: linear-gradient(145deg, rgba(26, 26, 26, 0.95), rgba(45, 90, 39, 0.1)) !important;
+}
+
+#settings_sections h3 {
+  font-size: 11pt !important;
+  color: var(--accent-gold) !important;
+}
+
+/* ===== TEXT AREA IMPROVEMENTS ===== */
+textarea {
+  background: rgba(15, 15, 15, 0.9) !important;
+  border: 1px solid var(--border-primary) !important;
+  color: var(--text-primary) !important;
+  font-size: 9pt;
+  padding: 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  resize: vertical;
+}
+
+textarea:focus {
+  border-color: var(--accent-gold) !important;
+  background: rgba(45, 90, 39, 0.1) !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+/* 
+===== IMPROVED TEXT CONTRAST ===== */
+.box,
+.box2,
+.main_column,
+.sidebar {
+  color: var(--text-primary) !important;
+}
+
+.box *,
+.box2 *,
+.main_column *,
+.sidebar * {
+  color: var(--text-primary);
+}
+
+.box p,
+.box2 p,
+.box div,
+.box2 div,
+.box span,
+.box2 span {
+  color: var(--text-primary) !important;
+}
+
+/* ===== TABLE TEXT IMPROVEMENTS ===== */
+table td,
+table th {
+  color: var(--text-primary) !important;
+  font-size: 9pt;
+}
+
+.colhead,
+.colhead_dark,
+.head {
+  color: var(--text-primary) !important;
+  background: linear-gradient(135deg, var(--bg-accent), var(--accent-green)) !important;
+}
+
+/* ===== FORM LABEL IMPROVEMENTS ===== */
+td.label {
+  color: var(--text-primary) !important;
+  font-weight: bold;
+}
+
+/* ===== SPECIFIC FIXES FOR SETTINGS ===== */
+.box label,
+.box2 label {
+  color: var(--text-primary) !important;
+  font-size: 9pt;
+}
+
+.box input[type=checkbox]+label,
+.box input[type=radio]+label {
+  color: var(--text-primary) !important;
+}
+
+/* ===== IMPROVE READABILITY ===== */
+.box .pad,
+.box2 .pad {
+  color: var(--text-primary) !important;
+}
+
+.box .pad *,
+.box2 .pad * {
+  color: var(--text-primary) !important;
+}
+
+/* ===== SPECIFIC OVERRIDES ===== */
+.main_column .box,
+.sidebar .box {
+  background: linear-gradient(145deg, rgba(26, 26, 26, 0.95), rgba(45, 90, 39, 0.1)) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ===== LINK IMPROVEMENTS IN BOXES ===== */
+.box a,
+.box2 a {
+  color: var(--accent-gold) !important;
+}
+
+.box a:hover,
+.box2 a:hover {
+  color: var(--accent-green-light) !important;
+}
+
+/* ===== STRONG AND EMPHASIS ===== */
+.box strong,
+.box2 strong,
+.box b,
+.box2 b {
+  color: var(--accent-gold) !important;
+  font-weight: bold;
+}
+
+.box em,
+.box2 em,
+.box i,
+.box2 i {
+  color: var(--text-secondary) !important;
+}
