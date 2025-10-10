@@ -143,7 +143,7 @@ jobs:
           find ${{ matrix.service.context }} -name "*.sh" -type f -exec chmod +x {} \;
 
       - name: 🐳 Build and push release image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.service.context }}
           file: ${{ matrix.service.dockerfile }}
