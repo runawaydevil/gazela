@@ -46,9 +46,15 @@
 - **🎭 Custom Cthulhu Theme**: Unique dark theme with Lovecraftian aesthetics
 - **🖼️ Custom Gazela Branding**: Personalized logo and visual identity
 - **🐳 Complete Docker Stack**: All services containerized and production-ready
-- **�T Developer-Friendly**: Fixed common issues and improved documentation
+- **🛠️ Developer-Friendly**: Fixed common issues and improved documentation
 - **🚀 Modern CI/CD**: Comprehensive GitHub Actions workflows
 - **📚 Professional Documentation**: 17+ organized guides and references
+
+### 🖼️ Theme Preview
+
+![Gazela Theme Preview](imgs/gazela1.png)
+
+*The custom Gazela theme featuring dark Cthulhu colors, responsive header, and modern design*
 
 ### 🏆 Key Improvements Over Original
 
