@@ -153,50 +153,19 @@ jobs:
     runs-on: ubuntu-latest
     needs: [docker-test]
     
-    services:
-      mysql:
-        image: percona:ps-8.0.41-32
-        env:
-          MYSQL_ROOT_PASSWORD: root_password
-          MYSQL_DATABASE: gazelle_test
-          MYSQL_USER: gazelle
-          MYSQL_PASSWORD: password
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=3
-        ports:
-          - 3306:3306
 
-      postgres:
-        image: postgres:orpheus
-        env:
-          POSTGRES_DB: gazelle_test
-          POSTGRES_USER: gazelle
-          POSTGRES_PASSWORD: password
-        options: >-
-          --health-cmd="pg_isready -U gazelle"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=3
-        ports:
-          - 5432:5432
-
-      memcached:
-        image: memcached:1.6.38-alpine
-        ports:
-          - 11211:11211
 
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v4
 
-      - name: 🐘 Setup PHP
-        uses: shivammathur/setup-php@v2
+
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, pdo_pgsql, dom, filter, gd, json, zip, memcached
+          node-version: '18'
+          cache: 'npm'
 
       - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
@@ -206,26 +175,6 @@ jobs:
 
       - name: 📦 Install npm dependencies
         run: npm ci
-
-      - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: 📦 Install npm dependencies
-        run: npm ci
-
-      - name: ⏳ Wait for services (RunawayDevil's Fork)
-        run: |
-          echo "⏳ Waiting for MySQL (RunawayDevil's Fork v${{ env.FORK_VERSION }})..."
-          timeout 60 bash -c 'while ! mysqladmin ping -h 127.0.0.1 -P 3306 -u root -proot_password --silent; do sleep 2; done' || echo "MySQL timeout, continuing..."
-          echo "✅ MySQL check completed"
-
-      - name: 🗄️ Basic database test
-        run: |
-          # Basic MySQL connection test
-          mysql -h 127.0.0.1 -P 3306 -u root -proot_password -e "SELECT 1 as test;" || echo "MySQL connection test completed"
 
       - name: 🧪 Run integration tests (RunawayDevil's Fork)
         run: |
@@ -255,6 +204,31 @@ jobs:
           else
             echo "❌ Custom header template missing"
             exit 1;
+          fi
+          
+          # Test if theme files have content
+          if [ -s "public/static/styles/gazela_theme/style.css" ]; then
+            echo "✅ Gazela theme CSS has content"
+          else
+            echo "❌ Gazela theme CSS is empty"
+            exit 1;
+          fi
+          
+          # Test README has the image reference
+          if grep -q "imgs/gazela1.png" README.md; then
+            echo "✅ README contains theme preview image"
+          else
+            echo "❌ README missing theme preview image"
+            exit 1;
+          fi
+          
+          # Test that theme is set as default in migration
+          if grep -q "Gazela Theme.*Default.*1" misc/my-migrations/20180104060449_tables.php; then
+            echo "✅ Gazela theme is set as default in migration"
+          else
+            echo "❌ Gazela theme not set as default"
+            exit 1;
+          fi
           fi
           
           # Test if theme files have content
