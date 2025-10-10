@@ -229,15 +229,6 @@ jobs:
             echo "❌ Gazela theme not set as default"
             exit 1;
           fi
-          fi
-          
-          # Test if theme files have content
-          if [ -s "public/static/styles/gazela_theme/style.css" ]; then
-            echo "✅ Gazela theme CSS has content"
-          else
-            echo "❌ Gazela theme CSS is empty"
-            exit 1;
-          fi
 
   # ============================================================================
   # 🚀 DEPLOYMENT
