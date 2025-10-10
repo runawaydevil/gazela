@@ -84,7 +84,7 @@ jobs:
           echo "cd gazela" >> CHANGELOG.md
           echo "git checkout ${{ steps.version.outputs.version }}" >> CHANGELOG.md
           echo "cp .env.example .env" >> CHANGELOG.md
-          echo "docker-compose up -d" >> CHANGELOG.md
+          echo "docker compose up -d" >> CHANGELOG.md
           echo "\`\`\`" >> CHANGELOG.md
 
       - name: 🏷️ Create Release
@@ -226,7 +226,7 @@ jobs:
           
           2. **Start services:**
              ```bash
-             docker-compose up -d
+             docker compose up -d
              ```
           
           3. **Access the application:**
@@ -289,8 +289,8 @@ jobs:
           # Add your production deployment commands here
           # Examples:
           # - kubectl set image deployment/gazela-web web=${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-web:${{ needs.create-release.outputs.version }}
-          # - docker-compose -f docker-compose.prod.yml pull
-          # - docker-compose -f docker-compose.prod.yml up -d
+          # - docker compose -f docker-compose.prod.yml pull
+          # - docker compose -f docker-compose.prod.yml up -d
           
           echo "✅ Production deployment completed!"
 

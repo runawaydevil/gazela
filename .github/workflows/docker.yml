@@ -140,11 +140,11 @@ jobs:
       - name: 🚀 Start Docker Compose stack
         run: |
           echo "🚀 Starting complete Docker stack..."
-          docker-compose up -d --build
+          docker compose up -d --build
           
           echo "⏳ Waiting for services to be healthy..."
           timeout 300 bash -c '
-            while ! docker-compose ps | grep -q "healthy"; do
+            while ! docker compose ps | grep -q "healthy"; do
               echo "Waiting for services..."
               sleep 10
             done
@@ -153,7 +153,7 @@ jobs:
       - name: 🔍 Check service health
         run: |
           echo "🔍 Checking service health..."
-          docker-compose ps
+          docker compose ps
           
           # Check if web service is responding
           timeout 60 bash -c '
@@ -165,31 +165,31 @@ jobs:
           echo "✅ Web service is responding"
           
           # Check if Ocelot is running (if not restarting)
-          if docker-compose ps ocelot | grep -q "Up"; then
+          if docker compose ps ocelot | grep -q "Up"; then
             echo "✅ Ocelot service is running"
           else
             echo "⚠️ Ocelot service issues detected"
-            docker-compose logs ocelot
+            docker compose logs ocelot
           fi
           
           # Check if Sphinx is running
-          if docker-compose ps sphinxsearch | grep -q "Up"; then
+          if docker compose ps sphinxsearch | grep -q "Up"; then
             echo "✅ Sphinx service is running"
           else
             echo "⚠️ Sphinx service issues detected"
-            docker-compose logs sphinxsearch
+            docker compose logs sphinxsearch
           fi
 
       - name: 📊 Show service logs on failure
         if: failure()
         run: |
           echo "📊 Service logs for debugging:"
-          docker-compose logs --tail=50
+          docker compose logs --tail=50
 
       - name: 🧹 Cleanup
         if: always()
         run: |
-          docker-compose down -v
+          docker compose down -v
           docker system prune -f
 
   # ============================================================================
